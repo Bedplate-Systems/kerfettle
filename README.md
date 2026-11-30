@@ -32,7 +32,7 @@ Five timed runs of the same 32-bit recurrence per compiler. Each run starts at 1
 
 ¹ One kernel-to-object compilation, excluding linking. All executables include the same C timing harness. Host: AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD, 12 logical CPUs. Toolchains: Kerfettle 0.1.3, Clang 20.1.8 (also the Kerfettle backend), Rust 1.97.1 and Zig 0.14.1. The JSON records optimization flags and all five samples. The optimizer may simplify the recurrence; these results cover this workload on this host.
 
-[Browse raw measurements](https://github.com/Bedplate-Systems/kerfettle-benchmarks/blob/main/results/windows-x64.json).
+[Browse raw measurements](https://github.com/Bedplate-Systems/kerfettle-benchmarks/blob/beea6ff604f3715d9eca7ca32bebda01a79b511a/results/windows-x64.json).
 
 ## Build and test
 
