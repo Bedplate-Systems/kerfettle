@@ -29,6 +29,7 @@ pub enum Expr {
     Name(String),
     Array(Vec<Expr>),
     Index(String, Box<Expr>),
+    Length(String),
     Call(String, Vec<Expr>),
     Binary(String, Box<Expr>, Box<Expr>),
 }
@@ -81,7 +82,7 @@ fn lex(src: &str) -> Result<Vec<Token<'_>>> {
             .any(|op| src[start..].starts_with(op))
         {
             i += 1
-        } else if !b"{}[]():,;+-*/=<>".contains(&c) {
+        } else if !b"{}[]().:,;+-*/=<>".contains(&c) {
             return Err(format!("byte {start}: unexpected character"));
         }
         out.push(Token {
@@ -289,6 +290,9 @@ impl<'a> Parser<'a> {
                 let index = self.expr(0)?;
                 self.need("]")?;
                 Expr::Index(n, Box::new(index))
+            } else if self.eat(".") {
+                self.need("len")?;
+                Expr::Length(n)
             } else {
                 Expr::Name(n)
             }

@@ -4,6 +4,8 @@ Implemented: single-file scalar functions, calls and recursion, initialized loca
 
 The first compute extension adds fixed-size local i32 arrays, value copies and checked element loads and stores. Four native failure cases exercise negative and upper-bound indices on reads and writes.
 
+Fixed local arrays support reading their length with array.len.
+
 Binary64 scalar functions now support arithmetic and strict comparisons in the default host floating-point environment.
 
 Next: improve diagnostic spans, bound parser nesting and analyze host symbol collisions. Add more integer widths, specify slice lifetimes and representation, then implement borrowed array views. Specify struct layout before code generation. SIMD follows a tested scalar reference. GPU, WASM and MLIR are research directions.

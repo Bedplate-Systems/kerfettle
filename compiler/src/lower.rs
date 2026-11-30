@@ -79,6 +79,7 @@ impl Builder<'_> {
             Expr::Float(f) => (Type::Float, format!("0x{:016X}", f.to_bits())),
             Expr::Bool(b) => (Type::Bool, b.to_string()),
             Expr::Array(values) => {
+                i32::try_from(values.len()).map_err(|_| "array length exceeds i32")?;
                 let ty = Type::Array(values.len());
                 let mut aggregate = "poison".to_owned();
                 for (i, element) in values.iter().enumerate() {
@@ -97,6 +98,12 @@ impl Builder<'_> {
                 let local = self.local(n)?;
                 let ptr = self.element_ptr(&local, index)?;
                 self.inst(Type::Int, format!("load i32, ptr {ptr}"))
+            }
+            Expr::Length(n) => {
+                let Type::Array(len) = self.local(n)?.ty else {
+                    return Err("len requires a local array".into());
+                };
+                (Type::Int, len.to_string())
             }
             Expr::Name(n) => {
                 let l = self.local(n)?;

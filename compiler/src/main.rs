@@ -14,7 +14,7 @@ impl Temp {
             .duration_since(UNIX_EPOCH)
             .map_err(|e| e.to_string())?
             .as_nanos();
-        let p = env::temp_dir().join(format!("swarf-{}-{stamp}", process::id()));
+        let p = env::temp_dir().join(format!("kerfettle-{}-{stamp}", process::id()));
         fs::create_dir(&p).map_err(|e| e.to_string())?;
         Ok(Self(p))
     }
@@ -25,7 +25,7 @@ impl Drop for Temp {
     }
 }
 fn clang(args: &[&Path]) -> Result<()> {
-    let cmd = env::var_os("SWARF_CLANG").unwrap_or_else(|| "clang".into());
+    let cmd = env::var_os("KERFETTLE_CLANG").unwrap_or_else(|| "clang".into());
     let status = Command::new(&cmd)
         .args(args)
         .status()
@@ -59,11 +59,11 @@ fn build(source: &Path, out: &Path, object: bool) -> Result<()> {
     }
     Ok(())
 }
-const USAGE:&str="swarf --version | check FILE | emit-ir FILE | build FILE [-o OUTPUT] [--object] | run FILE | test FILE...";
+const USAGE:&str="kerfettle --version | check FILE | emit-ir FILE | build FILE [-o OUTPUT] [--object] | run FILE | test FILE...";
 fn run() -> Result<i32> {
     let args = env::args().skip(1).collect::<Vec<_>>();
     if args == ["--version"] {
-        println!("swarf {}", env!("CARGO_PKG_VERSION"));
+        println!("kerfettle {}", env!("CARGO_PKG_VERSION"));
         return Ok(0);
     }
     if args == ["--help"] {
@@ -135,7 +135,7 @@ fn main() {
     match run() {
         Ok(code) => process::exit(code),
         Err(e) => {
-            eprintln!("swarf: {e}");
+            eprintln!("kerfettle: {e}");
             process::exit(1)
         }
     }
@@ -164,6 +164,7 @@ mod tests {
             ("var a = [1]; a = [2,3]; return 0;", "expected Array"),
             ("return 3 == [3];", "expected Array"),
             ("return 3 / 2;", "division requires f64"),
+            ("let n = 1; return n.len;", "len requires a local array"),
             ("let n = 2.0 + 3; return 0;", "expected Int"),
             ("let n = 2.; return 0;", "expected digit"),
         ] {

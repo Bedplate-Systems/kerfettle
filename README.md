@@ -1,16 +1,54 @@
-# Swarf
+# Kerfettle
 
 An experimental native systems language from Bedplate Systems. The Rust front end and Clang CPU backend compile single-file programs with scalar functions and [bounds-checked local arrays](spec/local-arrays.md) to host machine code.
 
-Build with a stable Rust toolchain, Clang with opaque-pointer LLVM IR support, and a host C linker. On Windows x64 use a Visual Studio Developer PowerShell with the C++ workload and Windows SDK. Set SWARF_CLANG to a specific clang executable when it is outside PATH.
+## Example
+
+```text
+fn main() -> i32 {
+    let samples = [4, 9, 2, 6];
+    var i = 0;
+    var total = 0;
+    while i < samples.len {
+        total = total + samples[i];
+        i = i + 1;
+    }
+    if total == 21 { return 0; }
+    return 1;
+}
+```
+
+## Arithmetic benchmark · Windows x64
+
+Five timed runs of the same 32-bit recurrence per compiler. Each run starts at 17 and makes 20,000 calls of 100,003 steps. All outputs passed an independent modular-arithmetic reference. Lower elapsed times indicate shorter runs.
+
+| Compiler | Median, ms | Range, ms | Compile, ms¹ | Object, bytes | Executable, bytes |
+|---|---:|---:|---:|---:|---:|
+| Kerfettle | 237 | 237–239 | 105.0 | 494 | 142,848 |
+| C | 243 | 239–248 | 68.4 | 494 | 142,848 |
+| C++ | 243 | 239–299 | 88.9 | 494 | 142,848 |
+| Rust | 248 | 243–262 | 151.3 | 498 | 142,848 |
+| Zig | 256 | 244–296 | 160.9 | 1,580 | 142,848 |
+
+¹ One kernel-to-object compilation, excluding linking. All executables include the same C timing harness. Host: AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD, 12 logical CPUs. Toolchains: Kerfettle 0.1.3, Clang 20.1.8 (also the Kerfettle backend), Rust 1.97.1 and Zig 0.14.1. The JSON records optimization flags and all five samples. The optimizer may simplify the recurrence; these results cover this workload on this host.
+
+[Browse raw measurements](https://github.com/Bedplate-Systems/kerfettle-benchmarks/blob/main/results/windows-x64.json).
+
+## Build and test
+
+Build with a stable Rust toolchain, Clang with opaque-pointer LLVM IR support, and a host C linker. On Windows x64 use a Visual Studio Developer PowerShell with the C++ workload and Windows SDK. Set KERFETTLE_CLANG to a specific clang executable when it is outside PATH.
 
     cargo build --locked
-    cargo run -- check examples/sum.sw
-    cargo run -- emit-ir examples/sum.sw
-    cargo run -- run examples/sum.sw
-    cargo run -- test examples/sum.sw tests/conformance/scalars.sw
-    cargo run -- build tests/integration/kernel.sw --object -o kernel.o
+    cargo run -- check examples/sum.kft
+    cargo run -- emit-ir examples/sum.kft
+    cargo run -- run examples/sum.kft
+    cargo run -- test examples/sum.kft tests/conformance/scalars.kft
+    cargo run -- build tests/integration/kernel.kft --object -o kernel.o
     cargo test --locked
     python tools/verify.py
 
-[Core specification](spec/core.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [C ABI](ABI.md) · [Numerics](NUMERICS.md) · [Licensing and naming review](docs/project-review.md)
+[Core specification](spec/core.md) Р’В· [Roadmap](ROADMAP.md) Р’В· [Architecture](ARCHITECTURE.md) Р’В· [C ABI](ABI.md) Р’В· [Numerics](NUMERICS.md) Р’В· [Licensing and naming review](docs/project-review.md)
+
+## License
+
+[Apache License 2.0](LICENSE).
