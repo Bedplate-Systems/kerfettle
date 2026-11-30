@@ -50,10 +50,53 @@ impl Builder<'_> {
             .cloned()
             .ok_or_else(|| format!("unknown variable {n}"))
     }
+    fn element_ptr(&mut self, local: &Local, index: &Expr) -> Result<String> {
+        let Type::Array(len) = local.ty else {
+            return Err("indexing requires an array".into());
+        };
+        let (ty, index) = self.expr(index)?;
+        require(ty, Type::Int)?;
+        let (_, valid) = self.inst(Type::Bool, format!("icmp ult i32 {index}, {len}"));
+        let ok = self.id("index_ok");
+        let fail = self.id("index_fail");
+        self.code
+            .push(format!("br i1 {valid}, label %{ok}, label %{fail}"));
+        self.label(&fail);
+        self.code.push("call void @llvm.trap()".into());
+        self.code.push("unreachable".into());
+        self.label(&ok);
+        let ptr = self.id("%element");
+        self.code.push(format!(
+            "{ptr} = getelementptr {}, ptr {}, i32 0, i32 {index}",
+            local.ty.ir(),
+            local.ptr
+        ));
+        Ok(ptr)
+    }
     fn expr(&mut self, e: &Expr) -> Result<Value> {
         Ok(match e {
             Expr::Int(i) => (Type::Int, i.to_string()),
             Expr::Bool(b) => (Type::Bool, b.to_string()),
+            Expr::Array(values) => {
+                let ty = Type::Array(values.len());
+                let mut aggregate = "poison".to_owned();
+                for (i, element) in values.iter().enumerate() {
+                    let (t, value) = self.expr(element)?;
+                    require(t, Type::Int)?;
+                    aggregate = self
+                        .inst(
+                            ty,
+                            format!("insertvalue {} {aggregate}, i32 {value}, {i}", ty.ir()),
+                        )
+                        .1;
+                }
+                (ty, aggregate)
+            }
+            Expr::Index(n, index) => {
+                let local = self.local(n)?;
+                let ptr = self.element_ptr(&local, index)?;
+                self.inst(Type::Int, format!("load i32, ptr {ptr}"))
+            }
             Expr::Name(n) => {
                 let l = self.local(n)?;
                 self.inst(l.ty, format!("load {}, ptr {}", l.ty.ir(), l.ptr))
@@ -78,6 +121,9 @@ impl Builder<'_> {
                 let (t, l) = self.expr(a)?;
                 let (u, r) = self.expr(b)?;
                 require(t, u)?;
+                if matches!(t, Type::Array(_)) {
+                    return Err("array binary operation is undefined".into());
+                }
                 if op != "==" && op != "!=" {
                     require(t, Type::Int)?
                 }
@@ -137,6 +183,16 @@ impl Builder<'_> {
                     require(t, l.ty)?;
                     self.code
                         .push(format!("store {} {v}, ptr {}", t.ir(), l.ptr))
+                }
+                Stmt::SetIndex(n, index, e) => {
+                    let local = self.local(n)?;
+                    if !local.mutable {
+                        return Err(format!("immutable binding {n}"));
+                    }
+                    let ptr = self.element_ptr(&local, index)?;
+                    let (ty, value) = self.expr(e)?;
+                    require(ty, Type::Int)?;
+                    self.code.push(format!("store i32 {value}, ptr {ptr}"));
                 }
                 Stmt::Return(e) => {
                     let (t, v) = self.expr(e)?;
@@ -199,7 +255,7 @@ pub fn module(fs: &[Function]) -> Result<String> {
             return Err(format!("duplicate function {}", f.name));
         }
     }
-    let mut out = String::new();
+    let mut out = String::from("declare void @llvm.trap()\n");
     for f in fs {
         let mut b = Builder {
             functions: &signatures,

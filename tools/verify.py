@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import signal
 from pathlib import Path
 import subprocess
 import tempfile
@@ -34,4 +35,13 @@ with tempfile.TemporaryDirectory() as work:
     run(swarf, "build", "tests/integration/kernel.sw", "--object", "-o", obj)
     run(os.environ.get("SWARF_CLANG", "clang"), "tests/integration/caller.c", obj, "-o", program)
     run(program)
+    trap_status = 0xC000001D if os.name == "nt" else -signal.SIGILL
+    for index in ("0 - 1", "3"):
+        for operation in (f"return a[{index}];", f"a[{index}] = 0; return 0;"):
+            source = Path(work) / "bounds.sw"
+            source.write_text("fn main() -> i32 { var a = [1,2,3]; " + operation + " }")
+            run(swarf, "build", source, "-o", program)
+            status = subprocess.run([program]).returncode
+            if status != trap_status:
+                raise SystemExit(f"{operation}: expected trap {trap_status}, got {status}")
 print("C ABI: 8181 inputs passed")

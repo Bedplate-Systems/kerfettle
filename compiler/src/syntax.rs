@@ -3,12 +3,14 @@ pub type Result<T> = std::result::Result<T, String>;
 pub enum Type {
     Int,
     Bool,
+    Array(usize),
 }
 impl Type {
-    pub fn ir(self) -> &'static str {
+    pub fn ir(self) -> String {
         match self {
-            Self::Int => "i32",
-            Self::Bool => "i1",
+            Self::Int => "i32".into(),
+            Self::Bool => "i1".into(),
+            Self::Array(len) => format!("[{len} x i32]"),
         }
     }
 }
@@ -22,12 +24,15 @@ pub enum Expr {
     Int(i32),
     Bool(bool),
     Name(String),
+    Array(Vec<Expr>),
+    Index(String, Box<Expr>),
     Call(String, Vec<Expr>),
     Binary(String, Box<Expr>, Box<Expr>),
 }
 pub enum Stmt {
     Bind(String, bool, Expr),
     Set(String, Expr),
+    SetIndex(String, Expr, Expr),
     Return(Expr),
     If(Expr, Vec<Stmt>, Vec<Stmt>),
     While(Expr, Vec<Stmt>),
@@ -64,7 +69,7 @@ fn lex(src: &str) -> Result<Vec<Token<'_>>> {
             .any(|op| src[start..].starts_with(op))
         {
             i += 1
-        } else if !b"{}():,;+-*=<>".contains(&c) {
+        } else if !b"{}[]():,;+-*=<>".contains(&c) {
             return Err(format!("byte {start}: unexpected character"));
         }
         out.push(Token {
@@ -198,6 +203,14 @@ impl<'a> Parser<'a> {
             let mutable = self.eat("var");
             let bind = mutable || self.eat("let");
             let name = self.name()?;
+            if !bind && self.eat("[") {
+                let index = self.expr(0)?;
+                self.need("]")?;
+                self.need("=")?;
+                let value = self.expr(0)?;
+                self.need(";")?;
+                return Ok(Stmt::SetIndex(name, index, value));
+            }
             self.need("=")?;
             let value = self.expr(0)?;
             if bind {
@@ -215,6 +228,13 @@ impl<'a> Parser<'a> {
             let e = self.expr(0)?;
             self.need(")")?;
             e
+        } else if self.eat("[") {
+            let mut values = vec![self.expr(0)?];
+            while self.eat(",") {
+                values.push(self.expr(0)?);
+            }
+            self.need("]")?;
+            Expr::Array(values)
         } else if self.eat("true") {
             Expr::Bool(true)
         } else if self.eat("false") {
@@ -240,6 +260,10 @@ impl<'a> Parser<'a> {
                     }
                 }
                 Expr::Call(n, args)
+            } else if self.eat("[") {
+                let index = self.expr(0)?;
+                self.need("]")?;
+                Expr::Index(n, Box::new(index))
             } else {
                 Expr::Name(n)
             }

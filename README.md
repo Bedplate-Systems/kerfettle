@@ -1,6 +1,6 @@
 # Swarf
 
-An experimental native systems language from Bedplate Systems. The first implementation compiles a single scalar module to host machine code using Rust and Clang.
+An experimental native systems language from Bedplate Systems. The Rust front end and Clang CPU backend compile single-file programs with scalar functions and [bounds-checked local arrays](spec/local-arrays.md) to host machine code.
 
 Build with a stable Rust toolchain, Clang with opaque-pointer LLVM IR support, and a host C linker. On Windows x64 use a Visual Studio Developer PowerShell with the C++ workload and Windows SDK. Set SWARF_CLANG to a specific clang executable when it is outside PATH.
 

@@ -158,6 +158,11 @@ mod tests {
             ("return missing();", "unknown function"),
             ("return 2147483648;", "out of range"),
             ("return 1 + ;", "expected identifier"),
+            ("let a = [true]; return 0;", "expected Int"),
+            ("let a = [1]; a[0] = 2; return 0;", "immutable"),
+            ("let a = [1]; return a[false];", "expected Int"),
+            ("var a = [1]; a = [2,3]; return 0;", "expected Array"),
+            ("return 3 == [3];", "expected Array"),
         ] {
             assert!(
                 compile(&format!("fn main() -> i32 {{ {body} }}"))
