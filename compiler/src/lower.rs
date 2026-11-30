@@ -76,6 +76,7 @@ impl Builder<'_> {
     fn expr(&mut self, e: &Expr) -> Result<Value> {
         Ok(match e {
             Expr::Int(i) => (Type::Int, i.to_string()),
+            Expr::Float(f) => (Type::Float, format!("0x{:016X}", f.to_bits())),
             Expr::Bool(b) => (Type::Bool, b.to_string()),
             Expr::Array(values) => {
                 let ty = Type::Array(values.len());
@@ -124,23 +125,40 @@ impl Builder<'_> {
                 if matches!(t, Type::Array(_)) {
                     return Err("array binary operation is undefined".into());
                 }
-                if op != "==" && op != "!=" {
+                if t != Type::Float && op != "==" && op != "!=" {
                     require(t, Type::Int)?
                 }
-                let code = match op.as_str() {
-                    "+" => "add",
-                    "-" => "sub",
-                    "*" => "mul",
-                    "==" => "icmp eq",
-                    "!=" => "icmp ne",
-                    "<" => "icmp slt",
-                    "<=" => "icmp sle",
-                    ">" => "icmp sgt",
-                    ">=" => "icmp sge",
-                    _ => unreachable!(),
+                let code = if t == Type::Float {
+                    match op.as_str() {
+                        "+" => "fadd",
+                        "-" => "fsub",
+                        "*" => "fmul",
+                        "/" => "fdiv",
+                        "==" => "fcmp oeq",
+                        "!=" => "fcmp une",
+                        "<" => "fcmp olt",
+                        "<=" => "fcmp ole",
+                        ">" => "fcmp ogt",
+                        ">=" => "fcmp oge",
+                        _ => unreachable!(),
+                    }
+                } else {
+                    match op.as_str() {
+                        "+" => "add",
+                        "-" => "sub",
+                        "*" => "mul",
+                        "/" => return Err("division requires f64 operands".into()),
+                        "==" => "icmp eq",
+                        "!=" => "icmp ne",
+                        "<" => "icmp slt",
+                        "<=" => "icmp sle",
+                        ">" => "icmp sgt",
+                        ">=" => "icmp sge",
+                        _ => unreachable!(),
+                    }
                 };
                 self.inst(
-                    if code.starts_with("icmp") {
+                    if code.starts_with("icmp") || code.starts_with("fcmp") {
                         Type::Bool
                     } else {
                         t
@@ -277,7 +295,7 @@ pub fn module(fs: &[Function]) -> Result<String> {
         {
             return Err(format!("missing return in {}", f.name));
         }
-        let linkage = if f.ty == Type::Bool || f.params.iter().any(|p| p.1 == Type::Bool) {
+        let linkage = if f.ty != Type::Int || f.params.iter().any(|p| p.1 != Type::Int) {
             "internal "
         } else {
             ""

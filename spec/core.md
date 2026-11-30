@@ -1,6 +1,7 @@
 # Swarf scalar core, revision 1
 
 The [local arrays extension](local-arrays.md) adds aggregate values and trapping index operations in compiler 0.1.1.
+The [binary64 extension](floating-point.md) adds f64 parameters, results and arithmetic in compiler 0.1.2.
 
 A UTF-8 file is one module. Outside line comments (// through newline), tokens are ASCII. Names match [A-Za-z_][A-Za-z0-9_]*. Whitespace separates tokens. Keywords are reserved. Decimal literals range from 0 to 2147483647.
 

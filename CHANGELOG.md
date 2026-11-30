@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.2 development snapshot
+
+Binary64 literals, arithmetic, division and comparisons. Native conformance covers rounding ties, NaN, infinity and signed zero.
+
 ## 0.1.1 development snapshot
 
 Fixed-size local i32 arrays with value semantics and bounds-checked indexing. Gramix continues to pin the scalar 0.1.0 revision.

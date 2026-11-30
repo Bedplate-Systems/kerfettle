@@ -4,6 +4,8 @@ Implemented: single-file scalar functions, calls and recursion, initialized loca
 
 The first compute extension adds fixed-size local i32 arrays, value copies and checked element loads and stores. Four native failure cases exercise negative and upper-bound indices on reads and writes.
 
-Next: improve diagnostic spans, bound parser nesting and analyze host symbol collisions. Add more integer widths, specify slice lifetimes and representation, then implement borrowed array views. Specify floating-point and struct layout before code generation. SIMD follows a tested scalar reference. GPU, WASM and MLIR are research directions.
+Binary64 scalar functions now support arithmetic and strict comparisons in the default host floating-point environment.
+
+Next: improve diagnostic spans, bound parser nesting and analyze host symbol collisions. Add more integer widths, specify slice lifetimes and representation, then implement borrowed array views. Specify struct layout before code generation. SIMD follows a tested scalar reference. GPU, WASM and MLIR are research directions.
 
 Verification queue: seed a parser fuzz target with each compile-fail case, add generated type-correct expression trees and a wrapping interpreter oracle, and exercise the C host under ASan/UBSan on Linux. Record minimized failures as regression programs.

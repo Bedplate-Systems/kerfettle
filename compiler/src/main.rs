@@ -163,6 +163,9 @@ mod tests {
             ("let a = [1]; return a[false];", "expected Int"),
             ("var a = [1]; a = [2,3]; return 0;", "expected Array"),
             ("return 3 == [3];", "expected Array"),
+            ("return 3 / 2;", "division requires f64"),
+            ("let n = 2.0 + 3; return 0;", "expected Int"),
+            ("let n = 2.; return 0;", "expected digit"),
         ] {
             assert!(
                 compile(&format!("fn main() -> i32 {{ {body} }}"))

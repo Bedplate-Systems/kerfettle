@@ -3,6 +3,7 @@ pub type Result<T> = std::result::Result<T, String>;
 pub enum Type {
     Int,
     Bool,
+    Float,
     Array(usize),
 }
 impl Type {
@@ -10,6 +11,7 @@ impl Type {
         match self {
             Self::Int => "i32".into(),
             Self::Bool => "i1".into(),
+            Self::Float => "double".into(),
             Self::Array(len) => format!("[{len} x i32]"),
         }
     }
@@ -22,6 +24,7 @@ pub struct Function {
 }
 pub enum Expr {
     Int(i32),
+    Float(f64),
     Bool(bool),
     Name(String),
     Array(Vec<Expr>),
@@ -64,12 +67,21 @@ fn lex(src: &str) -> Result<Vec<Token<'_>>> {
             while i < b.len() && b[i].is_ascii_digit() {
                 i += 1
             }
+            if b.get(i) == Some(&b'.') {
+                i += 1;
+                if !b.get(i).is_some_and(u8::is_ascii_digit) {
+                    return Err(format!("byte {i}: expected digit after decimal point"));
+                }
+                while i < b.len() && b[i].is_ascii_digit() {
+                    i += 1;
+                }
+            }
         } else if ["->", "==", "!=", "<=", ">="]
             .iter()
             .any(|op| src[start..].starts_with(op))
         {
             i += 1
-        } else if !b"{}[]():,;+-*=<>".contains(&c) {
+        } else if !b"{}[]():,;+-*/=<>".contains(&c) {
             return Err(format!("byte {start}: unexpected character"));
         }
         out.push(Token {
@@ -132,7 +144,8 @@ impl<'a> Parser<'a> {
         let s = self.peek();
         if s.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
             && ![
-                "fn", "let", "var", "return", "if", "else", "while", "true", "false", "i32", "bool",
+                "fn", "let", "var", "return", "if", "else", "while", "true", "false", "i32",
+                "bool", "f64",
             ]
             .contains(&s)
         {
@@ -147,6 +160,8 @@ impl<'a> Parser<'a> {
             Ok(Type::Int)
         } else if self.eat("bool") {
             Ok(Type::Bool)
+        } else if self.eat("f64") {
+            Ok(Type::Float)
         } else {
             Err(self.err("type"))
         }
@@ -241,11 +256,21 @@ impl<'a> Parser<'a> {
             Expr::Bool(false)
         } else if token.starts_with(|c: char| c.is_ascii_digit()) {
             self.i += 1;
-            Expr::Int(
-                token
+            if token.contains('.') {
+                let value: f64 = token
                     .parse()
-                    .map_err(|_| format!("integer out of range: {token}"))?,
-            )
+                    .map_err(|_| format!("invalid decimal literal: {token}"))?;
+                if !value.is_finite() {
+                    return Err(format!("decimal literal out of range: {token}"));
+                }
+                Expr::Float(value)
+            } else {
+                Expr::Int(
+                    token
+                        .parse()
+                        .map_err(|_| format!("integer out of range: {token}"))?,
+                )
+            }
         } else {
             let n = self.name()?;
             if self.eat("(") {
@@ -274,7 +299,7 @@ impl<'a> Parser<'a> {
                 "==" | "!=" => 1,
                 "<" | ">" | "<=" | ">=" => 2,
                 "+" | "-" => 3,
-                "*" => 4,
+                "*" | "/" => 4,
                 _ => break,
             };
             if level < min {
