@@ -1,0 +1,26 @@
+use crate::types::Type;
+pub struct Function {
+    pub name: String,
+    pub params: Vec<(String, Type)>,
+    pub ty: Type,
+    pub body: Vec<Stmt>,
+}
+pub enum Expr {
+    Int(i32),
+    Float(f64),
+    Bool(bool),
+    Name(String),
+    Array(Vec<Expr>),
+    Index(String, Box<Expr>),
+    Length(String),
+    Call(String, Vec<Expr>),
+    Binary(String, Box<Expr>, Box<Expr>),
+}
+pub enum Stmt {
+    Bind(String, bool, Expr),
+    Set(String, Expr),
+    SetIndex(String, Expr, Expr),
+    Return(Expr),
+    If(Expr, Vec<Stmt>, Vec<Stmt>),
+    While(Expr, Vec<Stmt>),
+}

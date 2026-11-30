@@ -1,0 +1,42 @@
+fn compile(source: &str) -> kerfettle::Result<String> {
+    kerfettle::compile(source).map(|module| module.ir)
+}
+#[test]
+fn rejects_invalid_programs() {
+    for (body, reason) in [
+        ("let x = 1; x = 2; return x;", "immutable"),
+        ("return false;", "expected Int"),
+        ("if true { let x = 1; } return x;", "unknown variable"),
+        ("while 1 {} return 0;", "expected Bool"),
+        ("return 1; return 2;", "unreachable"),
+        ("var x = 0;", "missing return"),
+        ("return missing();", "unknown function"),
+        ("return 2147483648;", "out of range"),
+        ("return 1 + ;", "expected identifier"),
+        ("let a = [true]; return 0;", "expected Int"),
+        ("let a = [1]; a[0] = 2; return 0;", "immutable"),
+        ("let a = [1]; return a[false];", "expected Int"),
+        ("var a = [1]; a = [2,3]; return 0;", "expected Array"),
+        ("return 3 == [3];", "expected Array"),
+        ("return 3 / 2;", "division requires f64"),
+        ("let n = 1; return n.len;", "len requires a local array"),
+        ("let n = 2.0 + 3; return 0;", "expected Int"),
+        ("let n = 2.; return 0;", "expected digit"),
+    ] {
+        assert!(
+            compile(&format!("fn main() -> i32 {{ {body} }}"))
+                .unwrap_err()
+                .contains(reason),
+            "{body}"
+        );
+    }
+}
+#[test]
+fn accepts_forward_calls() {
+    assert!(compile("fn main()->i32{return f(3);} fn f(a:i32)->i32{return a*2;}").is_ok())
+}
+#[test]
+fn lexer_handles_unicode_comments() {
+    assert!(compile("// 安全\nfn main()->i32{return 0;}").is_ok());
+    assert!(compile("π").is_err())
+}

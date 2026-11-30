@@ -1,5 +1,22 @@
 # Compiler architecture
 
-syntax.rs lexes ASCII tokens with byte offsets and builds function, statement and expression trees using precedence climbing. lower.rs collects function signatures before visiting bodies. Each expression produces a checked scalar type and IR operand. Basic blocks implement branches, loops and returns. Local allocations are hoisted to entry. main.rs manages private temporary directories, invokes Clang at O2, links objects and propagates process failures.
+The compiler package builds a Rust library and the kerfettle CLI. The library takes a source string and returns LLVM IR plus entry-point information. It can be exercised without a filesystem or a native toolchain.
 
-The first version uses LLVM IR as its sole lower-level representation. The typed expression and block boundaries can later feed a separate MIR when another backend needs it. See [ADR 0001](docs/adr/0001-native.md).
+| Component | Responsibility |
+| --- | --- |
+| [Library entry](compiler/src/lib.rs) | Coordinate parsing, signature collection and IR generation. |
+| [Lexer](compiler/src/frontend/lexer.rs) | Recognize tokens and retain byte offsets. |
+| [Parser](compiler/src/frontend/parser.rs) | Parse declarations, blocks and expressions with operator precedence. |
+| [AST](compiler/src/frontend/ast.rs) | Represent functions, statements and expressions. |
+| [Types](compiler/src/types.rs) | Represent language scalar and array types. |
+| [Signature checks](compiler/src/sema.rs) | Collect callable signatures and validate type equality and entry-point rules. |
+| [LLVM backend](compiler/src/llvm/mod.rs) | Build functions, allocate local storage and assemble IR. |
+| [Expressions](compiler/src/llvm/expressions.rs) | Check operand types and emit arithmetic, calls and array reads. |
+| [Statements](compiler/src/llvm/statements.rs) | Track lexical scope and mutability, lower branches and loops, enforce return paths. |
+| [CLI](compiler/src/driver/mod.rs) | Dispatch commands, select outputs and propagate child exit status. |
+| [Native toolchain](compiler/src/driver/native.rs) | Invoke Clang to compile an object and link an executable. |
+| [Temporary files](compiler/src/driver/temp.rs) | Create and clean up per-invocation working directories. |
+
+[Compiler tests](compiler/tests/frontend.rs) call the library. Source fixtures and native C callers live under [tests](tests). The [end-to-end harness](tools/verify.py) exercises the installed CLI interface, native traps and C interoperability.
+
+The backend checks expression and statement semantics during lowering. LLVM IR is the sole lower-level representation. The [backend decision](docs/adr/0001-native.md) records the reasons for this choice.

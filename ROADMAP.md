@@ -4,6 +4,8 @@ Implemented: single-file scalar functions, calls and recursion, initialized loca
 
 The first compute extension adds fixed-size local i32 arrays, value copies and checked element loads and stores. Four native failure cases exercise negative and upper-bound indices on reads and writes.
 
+The compiler library, front end, LLVM backend, native driver and integration tests have distinct modules. See [the source map](ARCHITECTURE.md).
+
 Fixed local arrays support reading their length with array.len.
 
 Binary64 scalar functions now support arithmetic and strict comparisons in the default host floating-point environment.
