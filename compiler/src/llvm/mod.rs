@@ -1,6 +1,7 @@
 mod error;
 use error::{LowerError, Result};
 mod expressions;
+mod slices;
 mod statements;
 use crate::{
     frontend::ast::{Expr, Function},
@@ -15,6 +16,7 @@ impl Type {
             Self::Bool => "i1".into(),
             Self::Float => "double".into(),
             Self::Array(len) => format!("[{len} x i32]"),
+            Self::Slice => "ptr".into(),
         }
     }
 }
@@ -24,6 +26,7 @@ struct Local {
     ty: Type,
     ptr: String,
     mutable: bool,
+    length: Option<String>,
 }
 struct Builder<'a> {
     functions: &'a Signatures,
@@ -51,7 +54,15 @@ impl Builder<'_> {
         let t = ty.ir();
         self.entry.push(format!("{ptr} = alloca {t}"));
         self.code.push(format!("store {t} {value}, ptr {ptr}"));
-        self.locals.insert(n.into(), Local { ty, ptr, mutable });
+        self.locals.insert(
+            n.into(),
+            Local {
+                ty,
+                ptr,
+                mutable,
+                length: None,
+            },
+        );
         Ok(())
     }
     fn local(&self, n: &str) -> Result<Local> {
@@ -61,9 +72,9 @@ impl Builder<'_> {
             .ok_or_else(|| format!("unknown variable {n}").into())
     }
     fn element_ptr(&mut self, local: &Local, index: &Expr) -> Result<String> {
-        let Type::Array(len) = local.ty else {
-            return Err("indexing requires an array".into());
-        };
+        let len = local
+            .element_count()
+            .ok_or("indexing requires an array or slice")?;
         let index = self.typed(index, Type::Int)?;
         let (_, valid) = self.inst(Type::Bool, format!("icmp ult i32 {index}, {len}"));
         let ok = self.id("index_ok");
@@ -76,8 +87,7 @@ impl Builder<'_> {
         self.label(&ok);
         let ptr = self.id("%element");
         self.code.push(format!(
-            "{ptr} = getelementptr {}, ptr {}, i32 0, i32 {index}",
-            local.ty.ir(),
+            "{ptr} = getelementptr i32, ptr {}, i32 {index}",
             local.ptr
         ));
         Ok(ptr)
@@ -97,13 +107,23 @@ pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<St
         let mut args = vec![];
         for (i, (n, t)) in f.params.iter().enumerate() {
             let v = format!("%arg{i}");
+            if *t == Type::Slice {
+                let len = format!("%len{i}");
+                args.extend([format!("ptr {v}"), format!("i32 {len}")]);
+                b.bind_slice(n, v, len).map_err(|e| e.render(&f.name))?;
+                continue;
+            }
             args.push(format!("{} {v}", t.ir()));
             b.bind(n, false, (*t, v)).map_err(|e| e.render(&f.name))?
         }
         if !b.block(&f.body).map_err(|e| e.render(&f.name))? {
             return Err(format!("missing return in {}", f.name));
         }
-        let linkage = if f.ty != Type::Int || f.params.iter().any(|p| p.1 != Type::Int) {
+        let linkage = if f.ty != Type::Int
+            || f.params
+                .iter()
+                .any(|p| !matches!(p.1, Type::Int | Type::Slice))
+        {
             "internal "
         } else {
             ""

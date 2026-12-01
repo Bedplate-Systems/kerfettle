@@ -43,14 +43,17 @@ impl Builder<'_> {
                 let ptr = self.element_ptr(&local, index)?;
                 self.inst(Type::Int, format!("load i32, ptr {ptr}"))
             }
-            ExprKind::Length(n) => {
-                let Type::Array(len) = self.local(n)?.ty else {
-                    return Err("len requires a local array".into());
-                };
-                (Type::Int, len.to_string())
-            }
+            ExprKind::Length(n) => (
+                Type::Int,
+                self.local(n)?
+                    .element_count()
+                    .ok_or("len requires a local array or slice")?,
+            ),
             ExprKind::Name(n) => {
                 let l = self.local(n)?;
+                if l.ty == Type::Slice {
+                    return Err("borrowed slice may only be indexed, measured or passed to a slice parameter".into());
+                }
                 self.inst(l.ty, format!("load {}, ptr {}", l.ty.ir(), l.ptr))
             }
             ExprKind::Call(n, args) => {
@@ -63,6 +66,10 @@ impl Builder<'_> {
                 }
                 let mut values = vec![];
                 for (a, p) in args.iter().zip(params) {
+                    if *p == Type::Slice {
+                        values.extend(self.slice_argument(a).map_err(|e| e.at(a.span.clone()))?);
+                        continue;
+                    }
                     let v = self.typed(a, *p)?;
                     values.push(format!("{} {v}", p.ir()))
                 }

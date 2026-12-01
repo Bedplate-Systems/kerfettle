@@ -1,5 +1,7 @@
 # Implementation status
 
+Implemented read-only i32 slices for zero-copy calls from C and C++. Next measure application workloads and compare with optimized host code before selecting a backend.
+
 Expression diagnostics now preserve source ranges through lowering. Prefix ! supports boolean negation.
 
 Implemented: single-file scalar functions, calls and recursion, initialized locals, lexical blocks, booleans, i32, wrapping arithmetic, comparisons, branches, loops, textual LLVM, host objects and executables, C differential harness.
@@ -12,6 +14,6 @@ Fixed local arrays support reading their length with array.len.
 
 Binary64 scalar functions now support arithmetic and strict comparisons in the default host floating-point environment.
 
-Next: improve diagnostic spans, bound parser nesting and analyze host symbol collisions. Add more integer widths, specify slice lifetimes and representation, then implement borrowed array views. Specify struct layout before code generation. SIMD follows a tested scalar reference. GPU, WASM and MLIR are research directions.
+Next: improve diagnostic spans, bound parser nesting and analyze host symbol collisions. Add more integer widths, extend borrowed inputs to additional element types. Specify struct layout before code generation. SIMD follows a tested scalar reference. GPU, WASM and MLIR are research directions.
 
 Verification queue: seed a parser fuzz target with each compile-fail case, add generated type-correct expression trees and a wrapping interpreter oracle, and exercise the C host under ASan/UBSan on Linux. Record minimized failures as regression programs.

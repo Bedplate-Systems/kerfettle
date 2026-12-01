@@ -4,4 +4,5 @@ pub enum Type {
     Bool,
     Float,
     Array(usize),
+    Slice,
 }

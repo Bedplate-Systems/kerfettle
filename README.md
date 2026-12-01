@@ -1,5 +1,7 @@
 # Kerfettle
 
+Native C and C++ applications can pass buffers directly to a [borrowed slice](spec/slices.md). See the [complete reduction example](examples/borrowed-input.kft).
+
 An experimental native systems language from Bedplate Systems. The Rust front end and Clang CPU backend compile single-file programs with scalar functions and [bounds-checked local arrays](spec/local-arrays.md) to host machine code.
 
 ## Example

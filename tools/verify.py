@@ -36,6 +36,9 @@ with tempfile.TemporaryDirectory() as work:
     run(os.environ.get("KERFETTLE_CLANG", "clang"), "tests/integration/caller.c", obj, "-o", program)
     run(program)
     trap_status = 0xC000001D if os.name == "nt" else -signal.SIGILL
+    for scenario in ("negative", "positive-null", "bounds"):
+        if subprocess.run([program, scenario]).returncode != trap_status:
+            raise SystemExit(f"missing slice trap: {scenario}")
     for index in ("0 - 1", "3"):
         for operation in (f"return a[{index}];", f"a[{index}] = 0; return 0;"):
             source = Path(work) / "bounds.kft"

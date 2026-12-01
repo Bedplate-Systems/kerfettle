@@ -87,7 +87,14 @@ impl<'a> Parser<'a> {
             loop {
                 let n = self.name()?;
                 self.need(":")?;
-                params.push((n, self.ty()?));
+                let ty = if self.eat("[") {
+                    self.need("]")?;
+                    self.need("i32")?;
+                    Type::Slice
+                } else {
+                    self.ty()?
+                };
+                params.push((n, ty));
                 if self.eat(")") {
                     break;
                 }

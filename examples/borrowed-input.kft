@@ -1,0 +1,20 @@
+fn total(values: []i32) -> i32 {
+    var sum = 0;
+    var i = 0;
+    while i < values.len {
+        sum = sum + values[i];
+        i = i + 1;
+    }
+    return sum;
+}
+
+fn choose(flag: bool, values: []i32) -> i32 {
+    let result = total(values);
+    if flag { return result; } else { return 0 - result; }
+}
+
+fn main() -> i32 {
+    let values = [10, 20, 12];
+    if choose(true, values) == 42 { return 0; }
+    return 1;
+}

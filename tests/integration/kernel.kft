@@ -1,1 +1,11 @@
 fn polynomial(x: i32, y: i32) -> i32 { return x * x + 3 * y; }
+
+fn weighted(values: []i32, bias: i32, weights: []i32) -> i32 {
+    var result = bias;
+    var i = 0;
+    while i < values.len {
+        result = result + values[i] * weights[i];
+        i = i + 1;
+    }
+    return result;
+}

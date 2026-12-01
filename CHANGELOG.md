@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.5 development snapshot
+
+Read-only borrowed i32 slice parameters across the native C ABI.
+
 ## 0.1.4 development snapshot
 
 Prefix boolean negation and source ranges for expression diagnostics.

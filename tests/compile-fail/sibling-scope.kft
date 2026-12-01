@@ -1,3 +1,4 @@
+// Expected error: x belongs to the first block. Declare it before if to share it.
 fn main() -> i32 {
     if true { let x = 1; } else { return x; }
     return 0;
