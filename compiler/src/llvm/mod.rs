@@ -16,7 +16,7 @@ impl Type {
             Self::Bool => "i1".into(),
             Self::Float => "double".into(),
             Self::Array(len) => format!("[{len} x i32]"),
-            Self::Slice => "ptr".into(),
+            Self::Slice(_) => "ptr".into(),
         }
     }
 }
@@ -71,7 +71,7 @@ impl Builder<'_> {
             .cloned()
             .ok_or_else(|| format!("unknown variable {n}").into())
     }
-    fn element_ptr(&mut self, local: &Local, index: &Expr) -> Result<String> {
+    fn element_ptr(&mut self, local: &Local, index: &Expr) -> Result<Value> {
         let len = local
             .element_count()
             .ok_or("indexing requires an array or slice")?;
@@ -85,12 +85,14 @@ impl Builder<'_> {
         self.code.push("call void @llvm.trap()".into());
         self.code.push("unreachable".into());
         self.label(&ok);
+        let element = local.element_type()?.scalar();
         let ptr = self.id("%element");
         self.code.push(format!(
-            "{ptr} = getelementptr i32, ptr {}, i32 {index}",
+            "{ptr} = getelementptr {}, ptr {}, i32 {index}",
+            element.ir(),
             local.ptr
         ));
-        Ok(ptr)
+        Ok((element, ptr))
     }
 }
 pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<String> {
@@ -107,10 +109,11 @@ pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<St
         let mut args = vec![];
         for (i, (n, t)) in f.params.iter().enumerate() {
             let v = format!("%arg{i}");
-            if *t == Type::Slice {
+            if let Type::Slice(element) = t {
                 let len = format!("%len{i}");
                 args.extend([format!("ptr {v}"), format!("i32 {len}")]);
-                b.bind_slice(n, v, len).map_err(|e| e.render(&f.name))?;
+                b.bind_slice(n, *element, v, len)
+                    .map_err(|e| e.render(&f.name))?;
                 continue;
             }
             args.push(format!("{} {v}", t.ir()));
@@ -119,10 +122,10 @@ pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<St
         if !b.block(&f.body).map_err(|e| e.render(&f.name))? {
             return Err(format!("missing return in {}", f.name));
         }
-        let linkage = if f.ty != Type::Int
+        let linkage = if !matches!(f.ty, Type::Int | Type::Float)
             || f.params
                 .iter()
-                .any(|p| !matches!(p.1, Type::Int | Type::Slice))
+                .any(|p| !matches!(p.1, Type::Int | Type::Float | Type::Slice(_)))
         {
             "internal "
         } else {

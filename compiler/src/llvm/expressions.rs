@@ -40,8 +40,8 @@ impl Builder<'_> {
             }
             ExprKind::Index(n, index) => {
                 let local = self.local(n)?;
-                let ptr = self.element_ptr(&local, index)?;
-                self.inst(Type::Int, format!("load i32, ptr {ptr}"))
+                let (element, ptr) = self.element_ptr(&local, index)?;
+                self.inst(element, format!("load {}, ptr {ptr}", element.ir()))
             }
             ExprKind::Length(n) => (
                 Type::Int,
@@ -51,7 +51,7 @@ impl Builder<'_> {
             ),
             ExprKind::Name(n) => {
                 let l = self.local(n)?;
-                if l.ty == Type::Slice {
+                if matches!(l.ty, Type::Slice(_)) {
                     return Err("borrowed slice may only be indexed, measured or passed to a slice parameter".into());
                 }
                 self.inst(l.ty, format!("load {}, ptr {}", l.ty.ir(), l.ptr))
@@ -66,8 +66,11 @@ impl Builder<'_> {
                 }
                 let mut values = vec![];
                 for (a, p) in args.iter().zip(params) {
-                    if *p == Type::Slice {
-                        values.extend(self.slice_argument(a).map_err(|e| e.at(a.span.clone()))?);
+                    if let Type::Slice(element) = p {
+                        values.extend(
+                            self.slice_argument(a, *element)
+                                .map_err(|e| e.at(a.span.clone()))?,
+                        );
                         continue;
                     }
                     let v = self.typed(a, *p)?;

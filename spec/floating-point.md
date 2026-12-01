@@ -4,4 +4,4 @@ The f64 type uses IEEE 754 binary64. A decimal literal has digits on both sides 
 
 In the default host floating-point environment, +, -, *, / use binary64 operations and round after each operation. Division has multiplicative precedence. IEEE infinities, signed zeros and NaNs propagate according to the operation. Ordered comparisons and equality are false when either operand is NaN. Inequality is true for unordered operands. Positive and negative zero compare equal. NaN payload bits are unspecified. Fast math, reassociation and fused multiply-add contraction are disabled. The host must preserve the default rounding mode and gradual underflow. Floating-point status flags are outside the language interface.
 
-Functions may accept and return f64 within the module. The exported C ABI remains limited to all-i32 signatures. Array elements remain i32. Integer division and mixed arithmetic are rejected.
+Functions can receive and return a C double as f64 and borrow a buffer of doubles as []f64. Local array literals contain i32 elements. Integer division and mixed arithmetic are rejected.

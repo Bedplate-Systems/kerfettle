@@ -1,0 +1,2 @@
+fn first(a: []f64) -> f64 { return a[0]; }
+fn mismatch(a: []i32) -> f64 { return first(a); }

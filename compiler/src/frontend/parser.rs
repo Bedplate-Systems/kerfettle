@@ -2,7 +2,10 @@ use super::{
     ast::{Expr, ExprKind, Function, Stmt},
     lexer::{lex, Token},
 };
-use crate::{types::Type, Result};
+use crate::{
+    types::{Element, Type},
+    Result,
+};
 pub fn parse(src: &str) -> Result<Vec<Function>> {
     let mut p = Parser {
         tokens: lex(src)?,
@@ -89,8 +92,14 @@ impl<'a> Parser<'a> {
                 self.need(":")?;
                 let ty = if self.eat("[") {
                     self.need("]")?;
-                    self.need("i32")?;
-                    Type::Slice
+                    let element = if self.eat("i32") {
+                        Element::I32
+                    } else if self.eat("f64") {
+                        Element::F64
+                    } else {
+                        return Err(self.err("i32 or f64 slice element"));
+                    };
+                    Type::Slice(element)
                 } else {
                     self.ty()?
                 };

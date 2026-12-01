@@ -1,6 +1,6 @@
 # Kerfettle
 
-Native C and C++ applications can pass buffers directly to a [borrowed slice](spec/slices.md). See the [complete reduction example](examples/borrowed-input.kft).
+Native C and C++ applications can pass buffers directly to a [borrowed slice](spec/slices.md). A [C++ caller](tests/integration/distance.cpp) passes two coordinate buffers to the [squared distance kernel](tests/integration/distance.kft). Its inputs must have equal lengths. See the [complete reduction example](examples/borrowed-input.kft).
 
 An experimental native systems language from Bedplate Systems. The Rust front end and Clang CPU backend compile single-file programs with scalar functions and [bounds-checked local arrays](spec/local-arrays.md) to host machine code.
 

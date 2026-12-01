@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.6 development snapshot
+
+Borrow double buffers with []f64 and pass scalar f64 across the host C ABI.
+
 ## 0.1.5 development snapshot
 
 Read-only borrowed i32 slice parameters across the native C ABI.

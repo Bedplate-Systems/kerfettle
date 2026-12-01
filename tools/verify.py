@@ -25,7 +25,8 @@ for doc in root.rglob("*.md"):
             raise SystemExit(f"{doc}: missing documentation target {link}")
 run(kerfettle, "test", *sorted(Path("examples").glob("*.kft")), *sorted(Path("tests/conformance").glob("*.kft")),
     *sorted(Path("tests/regression").glob("*.kft")))
-for case, diagnostic in {"mismatched-call": "expected Bool", "sibling-scope": "unknown variable x"}.items():
+for case, diagnostic in {"mismatched-call": "expected Bool", "sibling-scope": "unknown variable x",
+                         "slice-element": "expected slice element F64"}.items():
     result = subprocess.run([kerfettle, "check", f"tests/compile-fail/{case}.kft"], capture_output=True, text=True)
     if result.returncode != 1 or diagnostic not in result.stderr:
         raise SystemExit(f"{case}: unexpected status or diagnostic: {result}")
@@ -39,6 +40,9 @@ with tempfile.TemporaryDirectory() as work:
     for scenario in ("negative", "positive-null", "bounds"):
         if subprocess.run([program, scenario]).returncode != trap_status:
             raise SystemExit(f"missing slice trap: {scenario}")
+    run(kerfettle, "build", "tests/integration/distance.kft", "--object", "-o", obj)
+    run(os.environ.get("KERFETTLE_CLANG", "clang"), "tests/integration/distance.cpp", obj, "-o", program)
+    run(program)
     for index in ("0 - 1", "3"):
         for operation in (f"return a[{index}];", f"a[{index}] = 0; return 0;"):
             source = Path(work) / "bounds.kft"

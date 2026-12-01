@@ -1,18 +1,34 @@
 use super::{Builder, Local, Result, Type};
 use crate::frontend::ast::{Expr, ExprKind};
 
+use crate::types::Element;
+
 impl Local {
+    pub(super) fn element_type(&self) -> Result<Element> {
+        match self.ty {
+            Type::Array(_) => Ok(Element::I32),
+            Type::Slice(element) => Ok(element),
+            _ => Err("expected an array or slice".into()),
+        }
+    }
+
     pub(super) fn element_count(&self) -> Option<String> {
         match self.ty {
             Type::Array(n) => Some(n.to_string()),
-            Type::Slice => self.length.clone(),
+            Type::Slice(_) => self.length.clone(),
             _ => None,
         }
     }
 }
 
 impl Builder<'_> {
-    pub(super) fn bind_slice(&mut self, name: &str, ptr: String, len: String) -> Result<()> {
+    pub(super) fn bind_slice(
+        &mut self,
+        name: &str,
+        element: Element,
+        ptr: String,
+        len: String,
+    ) -> Result<()> {
         if self.locals.contains_key(name) {
             return Err(format!("duplicate binding {name}").into());
         }
@@ -32,7 +48,7 @@ impl Builder<'_> {
         self.locals.insert(
             name.into(),
             Local {
-                ty: Type::Slice,
+                ty: Type::Slice(element),
                 ptr,
                 mutable: false,
                 length: Some(len),
@@ -41,7 +57,7 @@ impl Builder<'_> {
         Ok(())
     }
 
-    pub(super) fn slice_argument(&self, expr: &Expr) -> Result<[String; 2]> {
+    pub(super) fn slice_argument(&self, expr: &Expr, expected: Element) -> Result<[String; 2]> {
         let ExprKind::Name(name) = &expr.kind else {
             return Err("slice argument requires a named array or slice".into());
         };
@@ -49,6 +65,9 @@ impl Builder<'_> {
         let len = local
             .element_count()
             .ok_or("slice argument requires an array or slice")?;
+        if local.element_type()? != expected {
+            return Err(format!("expected slice element {expected:?}").into());
+        }
         Ok([format!("ptr {}", local.ptr), format!("i32 {len}")])
     }
 }

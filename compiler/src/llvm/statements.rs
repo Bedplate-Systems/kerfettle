@@ -39,9 +39,10 @@ impl Builder<'_> {
                     if !local.mutable {
                         return Err(format!("immutable binding {n}").into());
                     }
-                    let ptr = self.element_ptr(&local, index)?;
-                    let value = self.typed(e, Type::Int)?;
-                    self.code.push(format!("store i32 {value}, ptr {ptr}"));
+                    let (element, ptr) = self.element_ptr(&local, index)?;
+                    let value = self.typed(e, element)?;
+                    self.code
+                        .push(format!("store {} {value}, ptr {ptr}", element.ir()));
                 }
                 Stmt::Return(e) => {
                     let v = self.typed(e, self.result)?;

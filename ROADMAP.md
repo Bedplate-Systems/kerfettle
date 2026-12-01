@@ -1,6 +1,6 @@
 # Implementation status
 
-Implemented read-only i32 slices for zero-copy calls from C and C++. Next measure application workloads and compare with optimized host code before selecting a backend.
+Implemented read-only i32 and f64 slices for zero-copy calls from C and C++. Next measure application workloads and compare with optimized host code before selecting a backend.
 
 Expression diagnostics now preserve source ranges through lowering. Prefix ! supports boolean negation.
 
