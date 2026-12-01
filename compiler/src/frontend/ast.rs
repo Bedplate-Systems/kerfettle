@@ -28,4 +28,5 @@ pub enum Stmt {
     Return(Expr),
     If(Expr, Vec<Stmt>, Vec<Stmt>),
     While(Expr, Vec<Stmt>),
+    For(String, Vec<String>, Vec<Stmt>),
 }

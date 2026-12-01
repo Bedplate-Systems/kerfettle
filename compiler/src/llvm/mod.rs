@@ -1,6 +1,7 @@
 mod error;
 use error::{LowerError, Result};
 mod expressions;
+mod loops;
 mod slices;
 mod statements;
 use crate::{
@@ -33,6 +34,7 @@ struct Builder<'a> {
     locals: HashMap<String, Local>,
     entry: Vec<String>,
     code: Vec<String>,
+    loop_bounds: HashMap<String, Vec<String>>,
     next: usize,
     result: Type,
 }
@@ -71,11 +73,32 @@ impl Builder<'_> {
             .cloned()
             .ok_or_else(|| format!("unknown variable {n}").into())
     }
-    fn element_ptr(&mut self, local: &Local, index: &Expr) -> Result<Value> {
+    fn element_ptr(&mut self, name: &str, local: &Local, index: &Expr) -> Result<Value> {
         let len = local
             .element_count()
             .ok_or("indexing requires an array or slice")?;
+        let covered = match &index.kind {
+            crate::frontend::ast::ExprKind::Name(binding) => self
+                .loop_bounds
+                .get(binding)
+                .is_some_and(|buffers| buffers.iter().any(|buffer| buffer == name)),
+            _ => false,
+        };
         let index = self.typed(index, Type::Int)?;
+        if !covered {
+            self.check_index(&index, &len);
+        }
+        let element = local.element_type()?.scalar();
+        let ptr = self.id("%element");
+        self.code.push(format!(
+            "{ptr} = getelementptr inbounds {}, ptr {}, i32 {index}",
+            element.ir(),
+            local.ptr
+        ));
+        Ok((element, ptr))
+    }
+
+    fn check_index(&mut self, index: &str, len: &str) {
         let (_, valid) = self.inst(Type::Bool, format!("icmp ult i32 {index}, {len}"));
         let ok = self.id("index_ok");
         let fail = self.id("index_fail");
@@ -85,14 +108,6 @@ impl Builder<'_> {
         self.code.push("call void @llvm.trap()".into());
         self.code.push("unreachable".into());
         self.label(&ok);
-        let element = local.element_type()?.scalar();
-        let ptr = self.id("%element");
-        self.code.push(format!(
-            "{ptr} = getelementptr {}, ptr {}, i32 {index}",
-            element.ir(),
-            local.ptr
-        ));
-        Ok((element, ptr))
     }
 }
 pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<String> {
@@ -103,6 +118,7 @@ pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<St
             locals: HashMap::new(),
             entry: vec![],
             code: vec![],
+            loop_bounds: HashMap::new(),
             next: 0,
             result: f.ty,
         };

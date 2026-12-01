@@ -1,5 +1,7 @@
 # Implementation status
 
+Bounded buffer loops remove per-element checks for direct indexing of all listed buffers.
+
 Implemented read-only i32 and f64 slices for zero-copy calls from C and C++. Writable slices let kernels fill caller-owned buffers. Native tests cover batched squared distances and aliased inputs.
 
 Expression diagnostics now preserve source ranges through lowering. Prefix ! supports boolean negation.

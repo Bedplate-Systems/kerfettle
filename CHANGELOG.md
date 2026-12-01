@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.8 development snapshot
+
+Bounded multi-buffer loops with compiler-proven index checks.
+
 ## 0.1.7 development snapshot
 
 Writable borrowed slices for zero-copy output buffers.

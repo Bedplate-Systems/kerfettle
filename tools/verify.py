@@ -47,10 +47,12 @@ with tempfile.TemporaryDirectory() as work:
     write_obj = Path(work) / "write-at.o"
     run(kerfettle, "build", "tests/integration/batch-distance.kft", "--object", "-o", obj)
     run(kerfettle, "build", "tests/integration/write-at.kft", "--object", "-o", write_obj)
-    run(os.environ.get("KERFETTLE_CLANG", "clang"), "tests/integration/batch-distance.cpp", obj, write_obj,
+    loop_obj = Path(work) / "loop-index.o"
+    run(kerfettle, "build", "tests/integration/loop-index.kft", "--object", "-o", loop_obj)
+    run(os.environ.get("KERFETTLE_CLANG", "clang"), "tests/integration/batch-distance.cpp", obj, write_obj, loop_obj,
         "-o", program)
     run(program)
-    for scenario in ("negative", "upper-bound"):
+    for scenario in ("negative", "upper-bound", "offset"):
         if subprocess.run([program, scenario]).returncode != trap_status:
             raise SystemExit(f"missing writable slice trap: {scenario}")
     for index in ("0 - 1", "3"):

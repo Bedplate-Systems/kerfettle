@@ -1,5 +1,7 @@
 # Kerfettle
 
+The [bounded buffer loop](spec/buffer-loops.md) visits valid indices across multiple arrays or slices.
+
 The [batch distance example](tests/integration/batch-distance.kft) writes one result per coordinate pair directly into a caller-owned buffer.
 
 Native C and C++ applications can pass buffers directly to a [borrowed slice](spec/slices.md). A [C++ caller](tests/integration/distance.cpp) passes two coordinate buffers to the [squared distance kernel](tests/integration/distance.kft). Its inputs must have equal lengths. See the [complete reduction example](examples/borrowed-input.kft).

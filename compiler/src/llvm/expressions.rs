@@ -40,7 +40,7 @@ impl Builder<'_> {
             }
             ExprKind::Index(n, index) => {
                 let local = self.local(n)?;
-                let (element, ptr) = self.element_ptr(&local, index)?;
+                let (element, ptr) = self.element_ptr(n, &local, index)?;
                 self.inst(element, format!("load {}, ptr {ptr}", element.ir()))
             }
             ExprKind::Length(n) => (

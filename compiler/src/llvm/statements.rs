@@ -4,7 +4,7 @@ impl Builder<'_> {
     pub(super) fn label(&mut self, n: &str) {
         self.code.push(format!("{n}:"))
     }
-    fn jump(&mut self, n: &str) {
+    pub(super) fn jump(&mut self, n: &str) {
         self.code.push(format!("br label %{n}"))
     }
     fn condition(&mut self, e: &Expr, a: &str, b: &str) -> Result<()> {
@@ -42,7 +42,7 @@ impl Builder<'_> {
                     if !local.mutable {
                         return Err(format!("immutable binding {n}").into());
                     }
-                    let (element, ptr) = self.element_ptr(&local, index)?;
+                    let (element, ptr) = self.element_ptr(n, &local, index)?;
                     let value = self.typed(e, element)?;
                     self.code
                         .push(format!("store {} {value}, ptr {ptr}", element.ir()));
@@ -73,6 +73,7 @@ impl Builder<'_> {
                         self.label(&end)
                     }
                 }
+                Stmt::For(index, buffers, body) => self.for_buffers(index, buffers, body)?,
                 Stmt::While(c, b) => {
                     let head = self.id("head");
                     let body = self.id("body");

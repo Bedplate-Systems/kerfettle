@@ -1,0 +1,14 @@
+fn main() -> i32 {
+    var a = [1, 2, 3];
+    let b = [4, 5];
+    var total = 0;
+    for i in a, b {
+        a[i] = a[i] + b[i];
+        for j in b { total = total + b[j]; }
+    }
+    let i = 3;
+    if total != 18 { return 1; }
+    if a[0] != 5 { return 2; }
+    if a[1] != 7 { return 3; }
+    return a[2] - i;
+}

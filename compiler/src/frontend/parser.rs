@@ -59,8 +59,8 @@ impl<'a> Parser<'a> {
         let s = self.peek();
         if s.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
             && ![
-                "fn", "let", "var", "return", "if", "else", "while", "true", "false", "i32",
-                "bool", "f64",
+                "fn", "for", "in", "let", "var", "return", "if", "else", "while", "true", "false",
+                "i32", "bool", "f64",
             ]
             .contains(&s)
         {
@@ -137,6 +137,15 @@ impl<'a> Parser<'a> {
                 vec![]
             };
             return Ok(Stmt::If(c, yes, no));
+        }
+        if self.eat("for") {
+            let index = self.name()?;
+            self.need("in")?;
+            let mut buffers = vec![self.name()?];
+            while self.eat(",") {
+                buffers.push(self.name()?);
+            }
+            return Ok(Stmt::For(index, buffers, self.block()?));
         }
         if self.eat("while") {
             return Ok(Stmt::While(self.expr(0)?, self.block()?));
