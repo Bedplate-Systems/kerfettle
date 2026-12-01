@@ -5,7 +5,12 @@ pub struct Function {
     pub ty: Type,
     pub body: Vec<Stmt>,
 }
-pub enum Expr {
+pub struct Expr {
+    pub span: std::ops::Range<usize>,
+    pub kind: ExprKind,
+}
+pub enum ExprKind {
+    Not(Box<Expr>),
     Int(i32),
     Float(f64),
     Bool(bool),

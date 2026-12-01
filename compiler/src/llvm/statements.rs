@@ -1,9 +1,5 @@
-use super::{Builder, Type};
-use crate::{
-    frontend::ast::{Expr, Stmt},
-    sema::require,
-    Result,
-};
+use super::{Builder, Result, Type};
+use crate::frontend::ast::{Expr, Stmt};
 impl Builder<'_> {
     pub(super) fn label(&mut self, n: &str) {
         self.code.push(format!("{n}:"))
@@ -12,8 +8,7 @@ impl Builder<'_> {
         self.code.push(format!("br label %{n}"))
     }
     fn condition(&mut self, e: &Expr, a: &str, b: &str) -> Result<()> {
-        let (t, v) = self.expr(e)?;
-        require(t, Type::Bool)?;
+        let v = self.typed(e, Type::Bool)?;
         self.code.push(format!("br i1 {v}, label %{a}, label %{b}"));
         Ok(())
     }
@@ -32,26 +27,25 @@ impl Builder<'_> {
                 Stmt::Set(n, e) => {
                     let l = self.local(n)?;
                     if !l.mutable {
-                        return Err(format!("immutable binding {n}"));
+                        return Err(format!("immutable binding {n}").into());
                     }
-                    let (t, v) = self.expr(e)?;
-                    require(t, l.ty)?;
+                    let v = self.typed(e, l.ty)?;
+                    let t = l.ty;
                     self.code
                         .push(format!("store {} {v}, ptr {}", t.ir(), l.ptr))
                 }
                 Stmt::SetIndex(n, index, e) => {
                     let local = self.local(n)?;
                     if !local.mutable {
-                        return Err(format!("immutable binding {n}"));
+                        return Err(format!("immutable binding {n}").into());
                     }
                     let ptr = self.element_ptr(&local, index)?;
-                    let (ty, value) = self.expr(e)?;
-                    require(ty, Type::Int)?;
+                    let value = self.typed(e, Type::Int)?;
                     self.code.push(format!("store i32 {value}, ptr {ptr}"));
                 }
                 Stmt::Return(e) => {
-                    let (t, v) = self.expr(e)?;
-                    require(t, self.result)?;
+                    let v = self.typed(e, self.result)?;
+                    let t = self.result;
                     self.code.push(format!("ret {} {v}", t.ir()));
                     done = true
                 }

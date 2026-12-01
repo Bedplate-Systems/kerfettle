@@ -1,10 +1,11 @@
+mod error;
+use error::{LowerError, Result};
 mod expressions;
 mod statements;
 use crate::{
     frontend::ast::{Expr, Function},
-    sema::{require, Signatures},
+    sema::Signatures,
     types::Type,
-    Result,
 };
 use std::collections::HashMap;
 impl Type {
@@ -44,7 +45,7 @@ impl Builder<'_> {
     }
     fn bind(&mut self, n: &str, mutable: bool, (ty, value): Value) -> Result<()> {
         if self.locals.contains_key(n) {
-            return Err(format!("duplicate binding {n}"));
+            return Err(format!("duplicate binding {n}").into());
         }
         let ptr = self.id("%p");
         let t = ty.ir();
@@ -57,14 +58,13 @@ impl Builder<'_> {
         self.locals
             .get(n)
             .cloned()
-            .ok_or_else(|| format!("unknown variable {n}"))
+            .ok_or_else(|| format!("unknown variable {n}").into())
     }
     fn element_ptr(&mut self, local: &Local, index: &Expr) -> Result<String> {
         let Type::Array(len) = local.ty else {
             return Err("indexing requires an array".into());
         };
-        let (ty, index) = self.expr(index)?;
-        require(ty, Type::Int)?;
+        let index = self.typed(index, Type::Int)?;
         let (_, valid) = self.inst(Type::Bool, format!("icmp ult i32 {index}, {len}"));
         let ok = self.id("index_ok");
         let fail = self.id("index_fail");
@@ -83,7 +83,7 @@ impl Builder<'_> {
         Ok(ptr)
     }
 }
-pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> Result<String> {
+pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<String> {
     let mut out = String::from("declare void @llvm.trap()\n");
     for f in fs {
         let mut b = Builder {
@@ -98,12 +98,9 @@ pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> Result<String> {
         for (i, (n, t)) in f.params.iter().enumerate() {
             let v = format!("%arg{i}");
             args.push(format!("{} {v}", t.ir()));
-            b.bind(n, false, (*t, v))?
+            b.bind(n, false, (*t, v)).map_err(|e| e.render(&f.name))?
         }
-        if !b
-            .block(&f.body)
-            .map_err(|e| format!("in {}: {e}", f.name))?
-        {
+        if !b.block(&f.body).map_err(|e| e.render(&f.name))? {
             return Err(format!("missing return in {}", f.name));
         }
         let linkage = if f.ty != Type::Int || f.params.iter().any(|p| p.1 != Type::Int) {

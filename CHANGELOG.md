@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.4 development snapshot
+
+Prefix boolean negation and source ranges for expression diagnostics.
+
 ## 0.1.3 development snapshot
 
 The compiler is named Kerfettle. Source files use .kft. Fixed local arrays expose their length as an i32 property.

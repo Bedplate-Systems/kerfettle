@@ -1,18 +1,34 @@
-use super::{Builder, Type, Value};
-use crate::{frontend::ast::Expr, sema::require, Result};
+use super::{Builder, Result, Type, Value};
+use crate::{
+    frontend::ast::{Expr, ExprKind},
+    sema::require,
+};
 impl Builder<'_> {
     pub(super) fn expr(&mut self, e: &Expr) -> Result<Value> {
-        Ok(match e {
-            Expr::Int(i) => (Type::Int, i.to_string()),
-            Expr::Float(f) => (Type::Float, format!("0x{:016X}", f.to_bits())),
-            Expr::Bool(b) => (Type::Bool, b.to_string()),
-            Expr::Array(values) => {
+        self.expression_kind(&e.kind)
+            .map_err(|error| error.at(e.span.clone()))
+    }
+    pub(super) fn typed(&mut self, e: &Expr, expected: Type) -> Result<String> {
+        let (ty, value) = self.expr(e)?;
+        require(ty, expected)
+            .map_err(|message| super::LowerError::from(message).at(e.span.clone()))?;
+        Ok(value)
+    }
+    fn expression_kind(&mut self, kind: &ExprKind) -> Result<Value> {
+        Ok(match kind {
+            ExprKind::Not(e) => {
+                let value = self.typed(e, Type::Bool)?;
+                self.inst(Type::Bool, format!("xor i1 {value}, true"))
+            }
+            ExprKind::Int(i) => (Type::Int, i.to_string()),
+            ExprKind::Float(f) => (Type::Float, format!("0x{:016X}", f.to_bits())),
+            ExprKind::Bool(b) => (Type::Bool, b.to_string()),
+            ExprKind::Array(values) => {
                 i32::try_from(values.len()).map_err(|_| "array length exceeds i32")?;
                 let ty = Type::Array(values.len());
                 let mut aggregate = "poison".to_owned();
                 for (i, element) in values.iter().enumerate() {
-                    let (t, value) = self.expr(element)?;
-                    require(t, Type::Int)?;
+                    let value = self.typed(element, Type::Int)?;
                     aggregate = self
                         .inst(
                             ty,
@@ -22,38 +38,37 @@ impl Builder<'_> {
                 }
                 (ty, aggregate)
             }
-            Expr::Index(n, index) => {
+            ExprKind::Index(n, index) => {
                 let local = self.local(n)?;
                 let ptr = self.element_ptr(&local, index)?;
                 self.inst(Type::Int, format!("load i32, ptr {ptr}"))
             }
-            Expr::Length(n) => {
+            ExprKind::Length(n) => {
                 let Type::Array(len) = self.local(n)?.ty else {
                     return Err("len requires a local array".into());
                 };
                 (Type::Int, len.to_string())
             }
-            Expr::Name(n) => {
+            ExprKind::Name(n) => {
                 let l = self.local(n)?;
                 self.inst(l.ty, format!("load {}, ptr {}", l.ty.ir(), l.ptr))
             }
-            Expr::Call(n, args) => {
+            ExprKind::Call(n, args) => {
                 let (params, ty) = self
                     .functions
                     .get(n)
                     .ok_or_else(|| format!("unknown function {n}"))?;
                 if args.len() != params.len() {
-                    return Err(format!("wrong argument count for {n}"));
+                    return Err(format!("wrong argument count for {n}").into());
                 }
                 let mut values = vec![];
                 for (a, p) in args.iter().zip(params) {
-                    let (t, v) = self.expr(a)?;
-                    require(t, *p)?;
-                    values.push(format!("{} {v}", t.ir()))
+                    let v = self.typed(a, *p)?;
+                    values.push(format!("{} {v}", p.ir()))
                 }
                 self.inst(*ty, format!("call {} @{n}({})", ty.ir(), values.join(", ")))
             }
-            Expr::Binary(op, a, b) => {
+            ExprKind::Binary(op, a, b) => {
                 let (t, l) = self.expr(a)?;
                 let (u, r) = self.expr(b)?;
                 require(t, u)?;

@@ -1,5 +1,5 @@
 use super::{
-    ast::{Expr, Function, Stmt},
+    ast::{Expr, ExprKind, Function, Stmt},
     lexer::{lex, Token},
 };
 use crate::{types::Type, Result};
@@ -22,6 +22,10 @@ struct Parser<'a> {
     i: usize,
 }
 impl<'a> Parser<'a> {
+    fn previous_end(&self) -> usize {
+        let token = &self.tokens[self.i - 1];
+        token.offset + token.value.len()
+    }
     fn peek(&self) -> &'a str {
         self.tokens[self.i].value
     }
@@ -146,22 +150,25 @@ impl<'a> Parser<'a> {
         Ok(s)
     }
     fn expr(&mut self, min: u8) -> Result<Expr> {
+        let start = self.tokens[self.i].offset;
         let token = self.peek();
-        let mut left = if self.eat("(") {
+        let kind = if self.eat("!") {
+            ExprKind::Not(Box::new(self.expr(5)?))
+        } else if self.eat("(") {
             let e = self.expr(0)?;
             self.need(")")?;
-            e
+            e.kind
         } else if self.eat("[") {
             let mut values = vec![self.expr(0)?];
             while self.eat(",") {
                 values.push(self.expr(0)?);
             }
             self.need("]")?;
-            Expr::Array(values)
+            ExprKind::Array(values)
         } else if self.eat("true") {
-            Expr::Bool(true)
+            ExprKind::Bool(true)
         } else if self.eat("false") {
-            Expr::Bool(false)
+            ExprKind::Bool(false)
         } else if token.starts_with(|c: char| c.is_ascii_digit()) {
             self.i += 1;
             if token.contains('.') {
@@ -171,9 +178,9 @@ impl<'a> Parser<'a> {
                 if !value.is_finite() {
                     return Err(format!("decimal literal out of range: {token}"));
                 }
-                Expr::Float(value)
+                ExprKind::Float(value)
             } else {
-                Expr::Int(
+                ExprKind::Int(
                     token
                         .parse()
                         .map_err(|_| format!("integer out of range: {token}"))?,
@@ -192,17 +199,21 @@ impl<'a> Parser<'a> {
                         self.need(",")?
                     }
                 }
-                Expr::Call(n, args)
+                ExprKind::Call(n, args)
             } else if self.eat("[") {
                 let index = self.expr(0)?;
                 self.need("]")?;
-                Expr::Index(n, Box::new(index))
+                ExprKind::Index(n, Box::new(index))
             } else if self.eat(".") {
                 self.need("len")?;
-                Expr::Length(n)
+                ExprKind::Length(n)
             } else {
-                Expr::Name(n)
+                ExprKind::Name(n)
             }
+        };
+        let mut left = Expr {
+            span: start..self.previous_end(),
+            kind,
         };
         loop {
             let op = self.peek();
@@ -217,11 +228,11 @@ impl<'a> Parser<'a> {
                 break;
             }
             self.i += 1;
-            left = Expr::Binary(
-                op.to_owned(),
-                Box::new(left),
-                Box::new(self.expr(level + 1)?),
-            );
+            let right = self.expr(level + 1)?;
+            left = Expr {
+                span: start..right.span.end,
+                kind: ExprKind::Binary(op.to_owned(), Box::new(left), Box::new(right)),
+            };
         }
         Ok(left)
     }

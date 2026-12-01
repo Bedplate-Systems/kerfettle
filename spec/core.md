@@ -1,5 +1,7 @@
 # Kerfettle scalar core, revision 1
 
+Prefix `!` accepts a bool and returns its logical complement. It binds more tightly than binary operators and associates right to left.
+
 The [local arrays extension](local-arrays.md) adds aggregate values and trapping index operations in compiler 0.1.1.
 The [binary64 extension](floating-point.md) adds f64 parameters, results and arithmetic in compiler 0.1.2.
 

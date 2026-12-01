@@ -1,5 +1,7 @@
 # Implementation status
 
+Expression diagnostics now preserve source ranges through lowering. Prefix ! supports boolean negation.
+
 Implemented: single-file scalar functions, calls and recursion, initialized locals, lexical blocks, booleans, i32, wrapping arithmetic, comparisons, branches, loops, textual LLVM, host objects and executables, C differential harness.
 
 The first compute extension adds fixed-size local i32 arrays, value copies and checked element loads and stores. Four native failure cases exercise negative and upper-bound indices on reads and writes.
