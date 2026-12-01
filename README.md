@@ -4,6 +4,8 @@ An experimental native systems language from Bedplate Systems. The Rust front en
 
 ## Example
 
+Open `.kft` files in VS Code with the [Kerfettle extension](https://github.com/Bedplate-Systems/kerfettle-vscode#readme) for highlighting, navigation and offline compiler diagnostics.
+
 ```text
 fn main() -> i32 {
     let samples = [4, 9, 2, 6];
