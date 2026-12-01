@@ -92,6 +92,7 @@ impl<'a> Parser<'a> {
                 self.need(":")?;
                 let ty = if self.eat("[") {
                     self.need("]")?;
+                    let writable = self.eat("var");
                     let element = if self.eat("i32") {
                         Element::I32
                     } else if self.eat("f64") {
@@ -99,7 +100,7 @@ impl<'a> Parser<'a> {
                     } else {
                         return Err(self.err("i32 or f64 slice element"));
                     };
-                    Type::Slice(element)
+                    Type::Slice { element, writable }
                 } else {
                     self.ty()?
                 };

@@ -1,0 +1,2 @@
+fn write(buf: []var i32) -> i32 { buf[0] = 2; return 0; }
+fn fail(buf: []i32) -> i32 { return write(buf); }

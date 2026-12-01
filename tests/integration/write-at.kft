@@ -1,0 +1,1 @@
+fn write_at(out: []var f64, index: i32) -> i32 { out[index] = 2.0; return 0; }

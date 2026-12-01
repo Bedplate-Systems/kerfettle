@@ -26,6 +26,9 @@ impl Builder<'_> {
                 }
                 Stmt::Set(n, e) => {
                     let l = self.local(n)?;
+                    if matches!(l.ty, Type::Slice { .. }) {
+                        return Err("slice parameter cannot be rebound".into());
+                    }
                     if !l.mutable {
                         return Err(format!("immutable binding {n}").into());
                     }

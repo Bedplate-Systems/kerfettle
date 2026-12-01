@@ -26,7 +26,8 @@ for doc in root.rglob("*.md"):
 run(kerfettle, "test", *sorted(Path("examples").glob("*.kft")), *sorted(Path("tests/conformance").glob("*.kft")),
     *sorted(Path("tests/regression").glob("*.kft")))
 for case, diagnostic in {"mismatched-call": "expected Bool", "sibling-scope": "unknown variable x",
-                         "slice-element": "expected slice element F64"}.items():
+                         "slice-element": "expected slice element F64",
+                         "read-only-to-writable": "writable slice requires a writable"}.items():
     result = subprocess.run([kerfettle, "check", f"tests/compile-fail/{case}.kft"], capture_output=True, text=True)
     if result.returncode != 1 or diagnostic not in result.stderr:
         raise SystemExit(f"{case}: unexpected status or diagnostic: {result}")
@@ -43,6 +44,15 @@ with tempfile.TemporaryDirectory() as work:
     run(kerfettle, "build", "tests/integration/distance.kft", "--object", "-o", obj)
     run(os.environ.get("KERFETTLE_CLANG", "clang"), "tests/integration/distance.cpp", obj, "-o", program)
     run(program)
+    write_obj = Path(work) / "write-at.o"
+    run(kerfettle, "build", "tests/integration/batch-distance.kft", "--object", "-o", obj)
+    run(kerfettle, "build", "tests/integration/write-at.kft", "--object", "-o", write_obj)
+    run(os.environ.get("KERFETTLE_CLANG", "clang"), "tests/integration/batch-distance.cpp", obj, write_obj,
+        "-o", program)
+    run(program)
+    for scenario in ("negative", "upper-bound"):
+        if subprocess.run([program, scenario]).returncode != trap_status:
+            raise SystemExit(f"missing writable slice trap: {scenario}")
     for index in ("0 - 1", "3"):
         for operation in (f"return a[{index}];", f"a[{index}] = 0; return 0;"):
             source = Path(work) / "bounds.kft"

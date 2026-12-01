@@ -16,7 +16,7 @@ impl Type {
             Self::Bool => "i1".into(),
             Self::Float => "double".into(),
             Self::Array(len) => format!("[{len} x i32]"),
-            Self::Slice(_) => "ptr".into(),
+            Self::Slice { .. } => "ptr".into(),
         }
     }
 }
@@ -109,10 +109,10 @@ pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<St
         let mut args = vec![];
         for (i, (n, t)) in f.params.iter().enumerate() {
             let v = format!("%arg{i}");
-            if let Type::Slice(element) = t {
+            if let Type::Slice { element, writable } = t {
                 let len = format!("%len{i}");
                 args.extend([format!("ptr {v}"), format!("i32 {len}")]);
-                b.bind_slice(n, *element, v, len)
+                b.bind_slice(n, *element, *writable, v, len)
                     .map_err(|e| e.render(&f.name))?;
                 continue;
             }
@@ -125,7 +125,7 @@ pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<St
         let linkage = if !matches!(f.ty, Type::Int | Type::Float)
             || f.params
                 .iter()
-                .any(|p| !matches!(p.1, Type::Int | Type::Float | Type::Slice(_)))
+                .any(|p| !matches!(p.1, Type::Int | Type::Float | Type::Slice { .. }))
         {
             "internal "
         } else {

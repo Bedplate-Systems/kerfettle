@@ -51,7 +51,7 @@ impl Builder<'_> {
             ),
             ExprKind::Name(n) => {
                 let l = self.local(n)?;
-                if matches!(l.ty, Type::Slice(_)) {
+                if matches!(l.ty, Type::Slice { .. }) {
                     return Err("borrowed slice may only be indexed, measured or passed to a slice parameter".into());
                 }
                 self.inst(l.ty, format!("load {}, ptr {}", l.ty.ir(), l.ptr))
@@ -66,9 +66,9 @@ impl Builder<'_> {
                 }
                 let mut values = vec![];
                 for (a, p) in args.iter().zip(params) {
-                    if let Type::Slice(element) = p {
+                    if let Type::Slice { element, writable } = p {
                         values.extend(
-                            self.slice_argument(a, *element)
+                            self.slice_argument(a, *element, *writable)
                                 .map_err(|e| e.at(a.span.clone()))?,
                         );
                         continue;

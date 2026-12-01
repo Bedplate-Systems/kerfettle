@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.7 development snapshot
+
+Writable borrowed slices for zero-copy output buffers.
+
 ## 0.1.6 development snapshot
 
 Borrow double buffers with []f64 and pass scalar f64 across the host C ABI.

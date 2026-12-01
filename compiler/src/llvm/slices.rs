@@ -7,7 +7,7 @@ impl Local {
     pub(super) fn element_type(&self) -> Result<Element> {
         match self.ty {
             Type::Array(_) => Ok(Element::I32),
-            Type::Slice(element) => Ok(element),
+            Type::Slice { element, .. } => Ok(element),
             _ => Err("expected an array or slice".into()),
         }
     }
@@ -15,7 +15,7 @@ impl Local {
     pub(super) fn element_count(&self) -> Option<String> {
         match self.ty {
             Type::Array(n) => Some(n.to_string()),
-            Type::Slice(_) => self.length.clone(),
+            Type::Slice { .. } => self.length.clone(),
             _ => None,
         }
     }
@@ -26,6 +26,7 @@ impl Builder<'_> {
         &mut self,
         name: &str,
         element: Element,
+        writable: bool,
         ptr: String,
         len: String,
     ) -> Result<()> {
@@ -48,16 +49,21 @@ impl Builder<'_> {
         self.locals.insert(
             name.into(),
             Local {
-                ty: Type::Slice(element),
+                ty: Type::Slice { element, writable },
                 ptr,
-                mutable: false,
+                mutable: writable,
                 length: Some(len),
             },
         );
         Ok(())
     }
 
-    pub(super) fn slice_argument(&self, expr: &Expr, expected: Element) -> Result<[String; 2]> {
+    pub(super) fn slice_argument(
+        &self,
+        expr: &Expr,
+        expected: Element,
+        writable: bool,
+    ) -> Result<[String; 2]> {
         let ExprKind::Name(name) = &expr.kind else {
             return Err("slice argument requires a named array or slice".into());
         };
@@ -67,6 +73,9 @@ impl Builder<'_> {
             .ok_or("slice argument requires an array or slice")?;
         if local.element_type()? != expected {
             return Err(format!("expected slice element {expected:?}").into());
+        }
+        if writable && !local.mutable {
+            return Err("writable slice requires a writable array or slice".into());
         }
         Ok([format!("ptr {}", local.ptr), format!("i32 {len}")])
     }

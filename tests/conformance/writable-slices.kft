@@ -1,0 +1,9 @@
+fn first(buf: []i32) -> i32 { return buf[0]; }
+fn fill(buf: []var i32) -> i32 { buf[0] = 42; return first(buf); }
+fn forward(buf: []var i32) -> i32 { return fill(buf); }
+fn main() -> i32 {
+    var values = [0, 1, 2];
+    if forward(values) != 42 { return 1; }
+    if values[0] != 42 { return 2; }
+    return 0;
+}

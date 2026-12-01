@@ -4,7 +4,7 @@ pub enum Type {
     Bool,
     Float,
     Array(usize),
-    Slice(Element),
+    Slice { element: Element, writable: bool },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
