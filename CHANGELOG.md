@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.12 development snapshot
+
+Add hexadecimal and binary i32 literals and digit separators in integer and floating-point literals.
+
 ## 0.1.11 development snapshot
 
 Add bitwise AND, OR, XOR, complement and checked shifts for i32.

@@ -1,5 +1,7 @@
 # Implementation status
 
+Hexadecimal and binary literals encode i32 bit patterns. Digit separators work in all integer bases and decimal f64 literals.
+
 Bitwise operators and checked shifts now support i32 masks and flags. Native tests compare every valid shift count against a C bit-pattern reference.
 
 Signed i32 division and remainder trap on zero and define the minimum-integer overflow case. Prefix minus supports i32 and f64.

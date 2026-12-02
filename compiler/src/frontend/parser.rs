@@ -6,6 +6,24 @@ use crate::{
     types::{Element, Type},
     Result,
 };
+use std::borrow::Cow;
+
+fn without_separators(token: &str) -> Cow<'_, str> {
+    if token.contains('_') {
+        Cow::Owned(token.replace('_', ""))
+    } else {
+        Cow::Borrowed(token)
+    }
+}
+
+fn radix_digits(token: &str) -> Option<(u32, &str)> {
+    match token.as_bytes().get(..2)? {
+        b"0x" | b"0X" => Some((16, &token[2..])),
+        b"0b" | b"0B" => Some((2, &token[2..])),
+        _ => None,
+    }
+}
+
 const PREFIX_PRECEDENCE: u8 = 11;
 
 pub fn parse(src: &str) -> Result<Vec<Function>> {
@@ -190,7 +208,7 @@ impl<'a> Parser<'a> {
         } else if self.eat("~") {
             ExprKind::Complement(Box::new(self.expr(PREFIX_PRECEDENCE)?))
         } else if self.eat("-") {
-            if self.peek().parse::<u32>() == Ok(i32::MIN.unsigned_abs()) {
+            if without_separators(self.peek()).parse::<u32>() == Ok(i32::MIN.unsigned_abs()) {
                 self.i += 1;
                 ExprKind::Int(i32::MIN)
             } else {
@@ -213,19 +231,27 @@ impl<'a> Parser<'a> {
             ExprKind::Bool(false)
         } else if token.starts_with(|c: char| c.is_ascii_digit()) {
             self.i += 1;
-            if token.contains('.') {
-                let value: f64 = token
-                    .parse()
-                    .map_err(|_| format!("invalid decimal literal: {token}"))?;
+            let end = self.previous_end();
+            let integer_error = || format!("bytes {start}..{end}: integer out of range: {token}");
+            if let Some((radix, digits)) = radix_digits(token) {
+                let bits = u32::from_str_radix(&without_separators(digits), radix)
+                    .map_err(|_| integer_error())?;
+                ExprKind::Int(bits as i32)
+            } else if token.contains('.') {
+                let value: f64 = without_separators(token).parse().map_err(|_| {
+                    format!("bytes {start}..{end}: invalid decimal literal: {token}")
+                })?;
                 if !value.is_finite() {
-                    return Err(format!("decimal literal out of range: {token}"));
+                    return Err(format!(
+                        "bytes {start}..{end}: decimal literal out of range: {token}"
+                    ));
                 }
                 ExprKind::Float(value)
             } else {
                 ExprKind::Int(
-                    token
+                    without_separators(token)
                         .parse()
-                        .map_err(|_| format!("integer out of range: {token}"))?,
+                        .map_err(|_| integer_error())?,
                 )
             }
         } else {

@@ -2,6 +2,8 @@
 
 Prefix `!` accepts a bool and returns its logical complement. It binds more tightly than binary operators and associates right to left.
 
+The [numeric literal extension](numeric-literals.md) adds hexadecimal and binary integers and digit separators in compiler 0.1.12.
+
 The [bitwise extension](bitwise.md) adds i32 bit operations and checked shifts in compiler 0.1.11.
 
 The [signed division extension](integer-division.md) adds i32 division, remainder and numeric negation in compiler 0.1.10.
