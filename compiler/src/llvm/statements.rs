@@ -2,12 +2,13 @@ use super::{Builder, Result, Type};
 use crate::frontend::ast::{Expr, Stmt};
 impl Builder<'_> {
     pub(super) fn label(&mut self, n: &str) {
+        self.current_label = n.to_owned();
         self.code.push(format!("{n}:"))
     }
     pub(super) fn jump(&mut self, n: &str) {
         self.code.push(format!("br label %{n}"))
     }
-    fn condition(&mut self, e: &Expr, a: &str, b: &str) -> Result<()> {
+    pub(super) fn condition(&mut self, e: &Expr, a: &str, b: &str) -> Result<()> {
         let v = self.typed(e, Type::Bool)?;
         self.code.push(format!("br i1 {v}, label %{a}, label %{b}"));
         Ok(())
@@ -47,6 +48,11 @@ impl Builder<'_> {
                     self.code
                         .push(format!("store {} {value}, ptr {ptr}", element.ir()));
                 }
+                Stmt::LoopJump(jump, span) => {
+                    self.loop_jump(jump)
+                        .map_err(|error| error.at(span.clone()))?;
+                    done = true;
+                }
                 Stmt::Return(e) => {
                     let v = self.typed(e, self.result)?;
                     let t = self.result;
@@ -74,19 +80,7 @@ impl Builder<'_> {
                     }
                 }
                 Stmt::For(index, buffers, body) => self.for_buffers(index, buffers, body)?,
-                Stmt::While(c, b) => {
-                    let head = self.id("head");
-                    let body = self.id("body");
-                    let end = self.id("end");
-                    self.jump(&head);
-                    self.label(&head);
-                    self.condition(c, &body, &end)?;
-                    self.label(&body);
-                    if !self.block(b)? {
-                        self.jump(&head)
-                    }
-                    self.label(&end)
-                }
+                Stmt::While(condition, body) => self.while_loop(condition, body)?,
             }
         }
         self.locals = outer;

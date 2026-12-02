@@ -2,6 +2,8 @@
 
 Prefix `!` accepts a bool and returns its logical complement. It binds more tightly than binary operators and associates right to left.
 
+The [control-flow extension](control-flow.md) adds loop jumps and short-circuit logical operators in compiler 0.1.9.
+
 The [bounded buffer loop extension](buffer-loops.md) adds iteration over one or more arrays or slices.
 
 The [local arrays extension](local-arrays.md) adds aggregate values and trapping index operations in compiler 0.1.1.

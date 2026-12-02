@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.9 development snapshot
+
+Add break and continue to both loop forms, and short-circuit boolean operators && and ||.
+
 ## 0.1.8 development snapshot
 
 Bounded multi-buffer loops with compiler-proven index checks.

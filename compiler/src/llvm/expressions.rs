@@ -14,6 +14,32 @@ impl Builder<'_> {
             .map_err(|message| super::LowerError::from(message).at(e.span.clone()))?;
         Ok(value)
     }
+    fn short_circuit(&mut self, conjunction: bool, lhs: &Expr, rhs: &Expr) -> Result<Value> {
+        let left = self.typed(lhs, Type::Bool)?;
+        let left_label = self.current_label.clone();
+        let right_entry = self.id("logical_rhs");
+        let done = self.id("logical_end");
+        let (yes, no) = if conjunction {
+            (&right_entry, &done)
+        } else {
+            (&done, &right_entry)
+        };
+        self.code
+            .push(format!("br i1 {left}, label %{yes}, label %{no}"));
+        self.label(&right_entry);
+        let right = self.typed(rhs, Type::Bool)?;
+        let right_label = self.current_label.clone();
+        self.jump(&done);
+        self.label(&done);
+        Ok(self.inst(
+            Type::Bool,
+            format!(
+                "phi i1 [ {}, %{left_label} ], [ {right}, %{right_label} ]",
+                !conjunction
+            ),
+        ))
+    }
+
     fn expression_kind(&mut self, kind: &ExprKind) -> Result<Value> {
         Ok(match kind {
             ExprKind::Not(e) => {
@@ -77,6 +103,9 @@ impl Builder<'_> {
                     values.push(format!("{} {v}", p.ir()))
                 }
                 self.inst(*ty, format!("call {} @{n}({})", ty.ir(), values.join(", ")))
+            }
+            ExprKind::Binary(op, a, b) if op == "&&" || op == "||" => {
+                self.short_circuit(op == "&&", a, b)?
             }
             ExprKind::Binary(op, a, b) => {
                 let (t, l) = self.expr(a)?;

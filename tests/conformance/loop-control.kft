@@ -1,0 +1,24 @@
+fn main() -> i32 {
+    let values = [1, 2, 3, 4, 5];
+    var total = 0;
+    for i in values {
+        if values[i] == 2 { continue; }
+        if values[i] == 4 { break; }
+        var j = 0;
+        while j < 5 {
+            j = j + 1;
+            if j == 1 { continue; }
+            if j == 4 { break; }
+            total = total + values[i];
+        }
+    }
+    if total != 8 { return 1; }
+
+    var visited = 0;
+    while visited < 2 {
+        visited = visited + 1;
+        for i in values { break; }
+        if visited == 1 { continue; } else { break; }
+    }
+    return visited - 2;
+}

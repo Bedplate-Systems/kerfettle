@@ -27,7 +27,11 @@ run(kerfettle, "test", *sorted(Path("examples").glob("*.kft")), *sorted(Path("te
     *sorted(Path("tests/regression").glob("*.kft")))
 for case, diagnostic in {"mismatched-call": "expected Bool", "sibling-scope": "unknown variable x",
                          "slice-element": "expected slice element F64",
-                         "read-only-to-writable": "writable slice requires a writable"}.items():
+                         "read-only-to-writable": "writable slice requires a writable",
+                         "break-outside-loop": "break requires an enclosing loop",
+                         "continue-outside-loop": "continue requires an enclosing loop",
+                         "logical-operand": "expected Bool",
+                         "unreachable-loop-body": "unreachable statement"}.items():
     result = subprocess.run([kerfettle, "check", f"tests/compile-fail/{case}.kft"], capture_output=True, text=True)
     if result.returncode != 1 or diagnostic not in result.stderr:
         raise SystemExit(f"{case}: unexpected status or diagnostic: {result}")

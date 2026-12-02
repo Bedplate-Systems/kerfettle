@@ -1,5 +1,7 @@
 # Implementation status
 
+Both loop forms support break and continue. Native tests cover nested loop targets, boolean precedence and skipped writes and traps.
+
 Bounded buffer loops remove per-element checks for direct indexing of all listed buffers.
 
 Implemented read-only i32 and f64 slices for zero-copy calls from C and C++. Writable slices let kernels fill caller-owned buffers. Native tests cover batched squared distances and aliased inputs.

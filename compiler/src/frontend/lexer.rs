@@ -35,7 +35,7 @@ pub(super) fn lex(src: &str) -> Result<Vec<Token<'_>>> {
                     i += 1;
                 }
             }
-        } else if ["->", "==", "!=", "<=", ">="]
+        } else if ["->", "==", "!=", "<=", ">=", "&&", "||"]
             .iter()
             .any(|op| src[start..].starts_with(op))
         {

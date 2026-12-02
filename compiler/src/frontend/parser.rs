@@ -1,5 +1,5 @@
 use super::{
-    ast::{Expr, ExprKind, Function, Stmt},
+    ast::{Expr, ExprKind, Function, LoopJump, Stmt},
     lexer::{lex, Token},
 };
 use crate::{
@@ -59,8 +59,8 @@ impl<'a> Parser<'a> {
         let s = self.peek();
         if s.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
             && ![
-                "fn", "for", "in", "let", "var", "return", "if", "else", "while", "true", "false",
-                "i32", "bool", "f64",
+                "fn", "break", "continue", "for", "in", "let", "var", "return", "if", "else",
+                "while", "true", "false", "i32", "bool", "f64",
             ]
             .contains(&s)
         {
@@ -150,7 +150,12 @@ impl<'a> Parser<'a> {
         if self.eat("while") {
             return Ok(Stmt::While(self.expr(0)?, self.block()?));
         }
-        let s = if self.eat("return") {
+        let start = self.tokens[self.i].offset;
+        let s = if self.eat("break") {
+            Stmt::LoopJump(LoopJump::Break, start..self.previous_end())
+        } else if self.eat("continue") {
+            Stmt::LoopJump(LoopJump::Continue, start..self.previous_end())
+        } else if self.eat("return") {
             Stmt::Return(self.expr(0)?)
         } else {
             let mutable = self.eat("var");
@@ -179,7 +184,7 @@ impl<'a> Parser<'a> {
         let start = self.tokens[self.i].offset;
         let token = self.peek();
         let kind = if self.eat("!") {
-            ExprKind::Not(Box::new(self.expr(5)?))
+            ExprKind::Not(Box::new(self.expr(7)?))
         } else if self.eat("(") {
             let e = self.expr(0)?;
             self.need(")")?;
@@ -244,10 +249,12 @@ impl<'a> Parser<'a> {
         loop {
             let op = self.peek();
             let level = match op {
-                "==" | "!=" => 1,
-                "<" | ">" | "<=" | ">=" => 2,
-                "+" | "-" => 3,
-                "*" | "/" => 4,
+                "||" => 1,
+                "&&" => 2,
+                "==" | "!=" => 3,
+                "<" | ">" | "<=" | ">=" => 4,
+                "+" | "-" => 5,
+                "*" | "/" => 6,
                 _ => break,
             };
             if level < min {

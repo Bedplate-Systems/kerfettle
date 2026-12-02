@@ -35,6 +35,8 @@ struct Builder<'a> {
     entry: Vec<String>,
     code: Vec<String>,
     loop_bounds: HashMap<String, Vec<String>>,
+    loop_targets: Vec<loops::LoopTargets>,
+    current_label: String,
     next: usize,
     result: Type,
 }
@@ -119,6 +121,8 @@ pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<St
             entry: vec![],
             code: vec![],
             loop_bounds: HashMap::new(),
+            loop_targets: Vec::new(),
+            current_label: "entry".into(),
             next: 0,
             result: f.ty,
         };

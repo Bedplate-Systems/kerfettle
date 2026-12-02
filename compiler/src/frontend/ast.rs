@@ -26,7 +26,13 @@ pub enum Stmt {
     Set(String, Expr),
     SetIndex(String, Expr, Expr),
     Return(Expr),
+    LoopJump(LoopJump, std::ops::Range<usize>),
     If(Expr, Vec<Stmt>, Vec<Stmt>),
     While(Expr, Vec<Stmt>),
     For(String, Vec<String>, Vec<Stmt>),
+}
+
+pub enum LoopJump {
+    Break,
+    Continue,
 }

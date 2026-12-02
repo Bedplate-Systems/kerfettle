@@ -1,5 +1,7 @@
 # Kerfettle
 
+Kerfettle 0.1.9 adds [loop control and short-circuit boolean operators](spec/control-flow.md).
+
 The [bounded buffer loop](spec/buffer-loops.md) visits valid indices across multiple arrays or slices.
 
 The [batch distance example](tests/integration/batch-distance.kft) writes one result per coordinate pair directly into a caller-owned buffer.
