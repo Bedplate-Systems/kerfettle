@@ -50,6 +50,7 @@ impl Builder<'_> {
                 let value = self.typed(e, Type::Int)?;
                 self.inst(Type::Int, format!("xor i32 {value}, -1"))
             }
+            ExprKind::Cast(target, operand) => self.cast(*target, operand)?,
             ExprKind::Negate(e) => {
                 let (ty, value) = self.expr(e)?;
                 let instruction = match ty {

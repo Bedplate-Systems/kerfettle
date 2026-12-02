@@ -1,4 +1,4 @@
-// Kerfettle 0.1.12 language tour.
+// Kerfettle 0.1.13 language tour.
 // From the repository root, run: cargo run -- test examples/language-tour.kft
 // This program returns 0 on success and a section number on failure.
 
@@ -121,10 +121,22 @@ fn tour_scale_f64(input: []f64, output: []var f64, factor: f64) -> i32 {
     return 0;
 }
 
+// 6. Scalar annotations and explicit conversions.
+fn conversion_examples() -> bool {
+    let count: i32 = 7;
+    let rate: f64 = 1.5;
+    var total: f64 = f64(count) * rate;
+    total = total + 0.25;
+    let rounded: i32 = i32(total);
+    let ok: bool = rounded == 10 && i32(-2_147_483_648.75) == -2_147_483_648;
+    return ok;
+}
+
 fn main() -> i32 {
     if !integer_examples() { return 1; }
     if !float_examples() { return 2; }
     if !control_flow_examples() { return 3; }
     if !array_examples() { return 4; }
+    if !conversion_examples() { return 5; }
     return 0;
 }

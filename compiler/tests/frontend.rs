@@ -6,6 +6,14 @@ fn rejects_invalid_programs() {
     for (body, reason) in [
         ("let x = 1; x = 2; return x;", "immutable"),
         ("return false;", "expected Int"),
+        ("let n: f64 = 3; return 0;", "expected Float, found Int"),
+        ("var n: bool = 1; return 0;", "expected Bool, found Int"),
+        ("let n: i32; return 0;", "expected ="),
+        (
+            "return i32(true);",
+            "numeric conversion requires i32 or f64",
+        ),
+        ("return i32([1]);", "numeric conversion requires i32 or f64"),
         ("if true { let x = 1; } return x;", "unknown variable"),
         ("while 1 {} return 0;", "expected Bool"),
         ("return 1; return 2;", "unreachable"),

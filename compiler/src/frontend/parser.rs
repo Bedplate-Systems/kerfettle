@@ -189,10 +189,15 @@ impl<'a> Parser<'a> {
                 self.need(";")?;
                 return Ok(Stmt::SetIndex(name, index, value));
             }
+            let annotation = if bind && self.eat(":") {
+                Some(self.ty()?)
+            } else {
+                None
+            };
             self.need("=")?;
             let value = self.expr(0)?;
             if bind {
-                Stmt::Bind(name, mutable, value)
+                Stmt::Bind(name, mutable, annotation, value)
             } else {
                 Stmt::Set(name, value)
             }
@@ -225,6 +230,12 @@ impl<'a> Parser<'a> {
             }
             self.need("]")?;
             ExprKind::Array(values)
+        } else if matches!(token, "i32" | "f64") {
+            let target = self.ty()?;
+            self.need("(")?;
+            let operand = self.expr(0)?;
+            self.need(")")?;
+            ExprKind::Cast(target, Box::new(operand))
         } else if self.eat("true") {
             ExprKind::Bool(true)
         } else if self.eat("false") {

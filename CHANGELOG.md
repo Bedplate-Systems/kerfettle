@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.13 development snapshot
+
+Add scalar type annotations to let and var and explicit conversions between i32 and f64.
+
 ## 0.1.12 development snapshot
 
 Add hexadecimal and binary i32 literals and digit separators in integer and floating-point literals.

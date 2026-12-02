@@ -1,5 +1,7 @@
 # Implementation status
 
+Locals accept scalar type annotations. Explicit conversions connect i32 and f64 with checked narrowing.
+
 Hexadecimal and binary literals encode i32 bit patterns. Digit separators work in all integer bases and decimal f64 literals.
 
 Bitwise operators and checked shifts now support i32 masks and flags. Native tests compare every valid shift count against a C bit-pattern reference.

@@ -1,5 +1,7 @@
 # Kerfettle
 
+Kerfettle 0.1.13 adds [scalar annotations and explicit numeric conversions](spec/conversions.md).
+
 Kerfettle 0.1.12 adds [hexadecimal and binary literals and digit separators](spec/numeric-literals.md).
 
 Kerfettle 0.1.11 adds [bitwise operators and checked shifts](spec/bitwise.md).

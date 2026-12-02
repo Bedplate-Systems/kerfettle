@@ -72,6 +72,12 @@ with tempfile.TemporaryDirectory() as work:
         for count in ("negative", "upper-bound"):
             if subprocess.run([program, operation, count]).returncode != trap_status:
                 raise SystemExit(f"missing shift trap: {operation}, {count}")
+    run(kerfettle, "build", "tests/integration/conversions.kft", "--object", "-o", obj)
+    run(os.environ.get("KERFETTLE_CLANG", "clang"), "tests/integration/conversions.c", obj, "-o", program)
+    run(program)
+    for case in ("lower", "upper", "negative-infinity", "infinity", "nan"):
+        if subprocess.run([program, case]).returncode != trap_status:
+            raise SystemExit(f"missing conversion trap: {case}")
     for index in ("0 - 1", "3"):
         for operation in (f"return a[{index}];", f"a[{index}] = 0; return 0;"):
             source = Path(work) / "bounds.kft"

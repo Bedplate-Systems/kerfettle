@@ -12,6 +12,7 @@ pub struct Expr {
 pub enum ExprKind {
     Not(Box<Expr>),
     Negate(Box<Expr>),
+    Cast(Type, Box<Expr>),
     Complement(Box<Expr>),
     Int(i32),
     Float(f64),
@@ -24,7 +25,7 @@ pub enum ExprKind {
     Binary(String, Box<Expr>, Box<Expr>),
 }
 pub enum Stmt {
-    Bind(String, bool, Expr),
+    Bind(String, bool, Option<Type>, Expr),
     Set(String, Expr),
     SetIndex(String, Expr, Expr),
     Return(Expr),

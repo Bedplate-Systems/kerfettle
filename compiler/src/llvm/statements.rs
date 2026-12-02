@@ -21,8 +21,11 @@ impl Builder<'_> {
                 return Err("unreachable statement".into());
             }
             match s {
-                Stmt::Bind(n, m, e) => {
-                    let v = self.expr(e)?;
+                Stmt::Bind(n, m, annotation, e) => {
+                    let v = match annotation {
+                        Some(ty) => (*ty, self.typed(e, *ty)?),
+                        None => self.expr(e)?,
+                    };
                     self.bind(n, *m, v)?
                 }
                 Stmt::Set(n, e) => {
