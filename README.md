@@ -8,6 +8,8 @@ Native C and C++ applications can pass buffers directly to a [borrowed slice](sp
 
 An experimental native systems language from Bedplate Systems. The Rust front end and Clang CPU backend compile single-file programs with scalar functions and [bounds-checked local arrays](spec/local-arrays.md) to host machine code.
 
+Read the [Kerfettle guide](https://bedplate-systems.github.io/kerfettle-docs/) for installation, language basics, the CLI and C/C++ integration. The [MDX source](https://github.com/Bedplate-Systems/kerfettle-docs) is maintained separately from the language specification.
+
 ## Example
 
 Open `.kft` files in VS Code with the [Kerfettle extension](https://github.com/Bedplate-Systems/kerfettle-vscode#readme) for highlighting, navigation and offline compiler diagnostics.
@@ -55,7 +57,7 @@ Build with a stable Rust toolchain, Clang with opaque-pointer LLVM IR support, a
     cargo test --locked
     python tools/verify.py
 
-[Core specification](spec/core.md) Р’В· [Roadmap](ROADMAP.md) Р’В· [Architecture](ARCHITECTURE.md) Р’В· [C ABI](ABI.md) Р’В· [Numerics](NUMERICS.md) Р’В· [Licensing and naming review](docs/project-review.md)
+[Core specification](spec/core.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [C ABI](ABI.md) · [Numerics](NUMERICS.md) · [Licensing and naming review](docs/project-review.md)
 
 ## License
 
