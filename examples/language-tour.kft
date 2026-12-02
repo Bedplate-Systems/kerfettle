@@ -1,0 +1,130 @@
+// Kerfettle 0.1.12 language tour.
+// From the repository root, run: cargo run -- test examples/language-tour.kft
+// This program returns 0 on success and a section number on failure.
+
+// 1. i32 literals, arithmetic, wrapping and bitwise operators.
+fn integer_examples() -> bool {
+    let decimal = 1_000;
+    let hex = 0xFF_00;
+    let binary = 0b1010_0101;
+    let minimum = -2_147_483_648;
+
+    let arithmetic = (decimal + 20 - 10) * 2 / 10;
+    let remainder = -7 % 3;
+    let flags = (0X03 | (1 << 2)) ^ 0B0010;
+    let masked = flags & ~0b0001;
+
+    return arithmetic == 202 && remainder == -1
+        && hex == 65_280 && binary == 165
+        && -7 >> 1 == -4 && masked == 4
+        && 0xFFFF_FFFF == -1 && -minimum == minimum
+        && 0x7FFF_FFFF + 1 == minimum && minimum / -1 == minimum;
+}
+
+// 2. f64 arithmetic, decimals and signed zero.
+fn scale(value: f64, factor: f64) -> f64 {
+    return value * factor;
+}
+
+fn float_examples() -> bool {
+    let fraction = 1_234.5_0;
+    let result = scale((fraction - 1_230.0) / 2.0, -2.0) + 10.0;
+    let negative_zero = -0.0;
+    return result == 5.5 && negative_zero == 0.0 && 1.0 / negative_zero < 0.0;
+}
+
+// 3. bool parameters and results, comparisons, short-circuiting and recursion.
+fn in_range(value: i32, lower: i32, upper: i32) -> bool {
+    return value >= lower && value <= upper;
+}
+
+fn factorial(n: i32) -> i32 {
+    if n < 2 { return 1; } else { return n * factorial(n - 1); }
+}
+
+fn control_flow_examples() -> bool {
+    let values = [8, 3];
+    let past_end = values.len;
+    // The second operand would trap if evaluated.
+    let safe = past_end >= values.len || values[past_end] == 3;
+    let enabled = true;
+    var index = 0;
+    var total = 0;
+    while index < 6 {
+        index = index + 1;
+        if index == 2 { continue; }
+        if index > 4 { break; }
+        total = total + index;
+    }
+
+    return enabled && safe && !false && in_range(total, 8, 9)
+        && factorial(5) == 120 && total != 7;
+}
+
+// 4. Local i32 arrays, read-only and writable slices, bounded for loops.
+fn sum_i32(values: []i32) -> i32 {
+    var total = 0;
+    for i in values {
+        total = total + values[i];
+    }
+    return total;
+}
+
+fn add_pairs(a: []i32, b: []i32, out: []var i32) -> i32 {
+    // Direct indexing at i is valid across all three buffers.
+    for i in a, b, out {
+        out[i] = a[i] + b[i];
+    }
+    // A writable slice can be passed to a read-only parameter.
+    return sum_i32(out);
+}
+
+fn forward_pairs(a: []i32, b: []i32, out: []var i32) -> i32 {
+    return add_pairs(a, b, out);
+}
+
+fn array_examples() -> bool {
+    let original = [10, 20, 30];
+    var copy = original;
+    copy[0] = 100;
+    if original[0] != 10 { return false; }
+    copy = [1, 2, 3]; // Whole-array assignment copies a value of the same length.
+    var result = [0, 0, 99];
+
+    // The loop uses the shortest buffer length and leaves the third output alone.
+    let offsets = [5, 6];
+    let total = forward_pairs(copy, offsets, result);
+    return result.len == 3 && result[0] == 6 && result[1] == 8
+        && result[2] == 99 && total == 113;
+}
+
+// 5. f64 slices through the host C ABI.
+// To link these kernels into a C program with its own main, build an object
+// from a copy with this tour's main removed. Kernel export signatures:
+// double tour_sum_f64(const double *values, int32_t count);
+// int32_t tour_scale_f64(const double *input, int32_t input_count,
+//                        double *output, int32_t output_count, double factor);
+// The native main below exercises local data. Fixed local arrays hold i32.
+fn tour_sum_f64(values: []f64) -> f64 {
+    var total = 0.0;
+    for i in values {
+        total = total + values[i];
+    }
+    return total;
+}
+
+fn tour_scale_f64(input: []f64, output: []var f64, factor: f64) -> i32 {
+    if input.len != output.len { return 1; }
+    for i in input, output {
+        output[i] = scale(input[i], factor);
+    }
+    return 0;
+}
+
+fn main() -> i32 {
+    if !integer_examples() { return 1; }
+    if !float_examples() { return 2; }
+    if !control_flow_examples() { return 3; }
+    if !array_examples() { return 4; }
+    return 0;
+}

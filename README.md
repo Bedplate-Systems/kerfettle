@@ -20,6 +20,8 @@ Read the [Kerfettle guide](https://bedplate-systems.github.io/kerfettle-docs/) f
 
 ## Example
 
+The [language tour](examples/language-tour.kft) collects the implemented types, operators, control flow and buffer syntax in one runnable file. Run `cargo run -- test examples/language-tour.kft`.
+
 Open `.kft` files in VS Code with the [Kerfettle extension](https://github.com/Bedplate-Systems/kerfettle-vscode#readme) for highlighting, navigation and offline compiler diagnostics.
 
 ```text
