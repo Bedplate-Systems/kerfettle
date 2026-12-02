@@ -185,6 +185,13 @@ impl<'a> Parser<'a> {
         let token = self.peek();
         let kind = if self.eat("!") {
             ExprKind::Not(Box::new(self.expr(7)?))
+        } else if self.eat("-") {
+            if self.peek().parse::<u32>() == Ok(i32::MIN.unsigned_abs()) {
+                self.i += 1;
+                ExprKind::Int(i32::MIN)
+            } else {
+                ExprKind::Negate(Box::new(self.expr(7)?))
+            }
         } else if self.eat("(") {
             let e = self.expr(0)?;
             self.need(")")?;
@@ -254,7 +261,7 @@ impl<'a> Parser<'a> {
                 "==" | "!=" => 3,
                 "<" | ">" | "<=" | ">=" => 4,
                 "+" | "-" => 5,
-                "*" | "/" => 6,
+                "*" | "/" | "%" => 6,
                 _ => break,
             };
             if level < min {

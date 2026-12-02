@@ -1,6 +1,7 @@
 mod error;
 use error::{LowerError, Result};
 mod expressions;
+mod integers;
 mod loops;
 mod slices;
 mod statements;
@@ -102,8 +103,12 @@ impl Builder<'_> {
 
     fn check_index(&mut self, index: &str, len: &str) {
         let (_, valid) = self.inst(Type::Bool, format!("icmp ult i32 {index}, {len}"));
-        let ok = self.id("index_ok");
-        let fail = self.id("index_fail");
+        self.trap_unless(&valid, "index");
+    }
+
+    fn trap_unless(&mut self, valid: &str, operation: &str) {
+        let ok = self.id(&format!("{operation}_ok"));
+        let fail = self.id(&format!("{operation}_fail"));
         self.code
             .push(format!("br i1 {valid}, label %{ok}, label %{fail}"));
         self.label(&fail);

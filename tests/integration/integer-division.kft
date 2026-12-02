@@ -1,0 +1,3 @@
+fn integer_quotient(a: i32, b: i32) -> i32 { return a / b; }
+fn integer_remainder(a: i32, b: i32) -> i32 { return a % b; }
+fn invert_float(x: f64) -> f64 { return -x; }

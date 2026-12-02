@@ -1,5 +1,7 @@
 # Implementation status
 
+Signed i32 division and remainder trap on zero and define the minimum-integer overflow case. Prefix minus supports i32 and f64.
+
 Both loop forms support break and continue. Native tests cover nested loop targets, boolean precedence and skipped writes and traps.
 
 Bounded buffer loops remove per-element checks for direct indexing of all listed buffers.

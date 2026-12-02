@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.10 development snapshot
+
+Add signed i32 division and remainder and prefix minus for i32 and f64.
+
 ## 0.1.9 development snapshot
 
 Add break and continue to both loop forms, and short-circuit boolean operators && and ||.

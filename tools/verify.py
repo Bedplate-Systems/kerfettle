@@ -59,6 +59,12 @@ with tempfile.TemporaryDirectory() as work:
     for scenario in ("negative", "upper-bound", "offset"):
         if subprocess.run([program, scenario]).returncode != trap_status:
             raise SystemExit(f"missing writable slice trap: {scenario}")
+    run(kerfettle, "build", "tests/integration/integer-division.kft", "--object", "-o", obj)
+    run(os.environ.get("KERFETTLE_CLANG", "clang"), "tests/integration/integer-division.c", obj, "-o", program)
+    run(program)
+    for operation in ("quotient", "remainder"):
+        if subprocess.run([program, operation]).returncode != trap_status:
+            raise SystemExit(f"missing zero-divisor trap: {operation}")
     for index in ("0 - 1", "3"):
         for operation in (f"return a[{index}];", f"a[{index}] = 0; return 0;"):
             source = Path(work) / "bounds.kft"

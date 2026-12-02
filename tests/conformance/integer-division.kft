@@ -1,0 +1,12 @@
+fn main() -> i32 {
+    let n = -2147483648;
+    if -n != n { return 1; }
+    if n / -1 != n || n % -1 != 0 { return 2; }
+    if -(7 / 3) != -2 || -7 % 3 != -1 { return 3; }
+    if 7 / -3 != -2 || 7 % -3 != 1 { return 4; }
+    if 3 + 17 % 5 * 2 != 7 { return 5; }
+    if 24 / 3 % 5 != 3 { return 6; }
+    if -0.5 * 2.0 != -1.0 { return 7; }
+    if true || 1 / 0 == 0 { return 0; }
+    return 8;
+}

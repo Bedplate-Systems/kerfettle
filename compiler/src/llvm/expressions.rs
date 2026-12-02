@@ -46,6 +46,15 @@ impl Builder<'_> {
                 let value = self.typed(e, Type::Bool)?;
                 self.inst(Type::Bool, format!("xor i1 {value}, true"))
             }
+            ExprKind::Negate(e) => {
+                let (ty, value) = self.expr(e)?;
+                let instruction = match ty {
+                    Type::Int => format!("sub i32 0, {value}"),
+                    Type::Float => format!("fneg double {value}"),
+                    _ => return Err("unary minus requires i32 or f64".into()),
+                };
+                self.inst(ty, instruction)
+            }
             ExprKind::Int(i) => (Type::Int, i.to_string()),
             ExprKind::Float(f) => (Type::Float, format!("0x{:016X}", f.to_bits())),
             ExprKind::Bool(b) => (Type::Bool, b.to_string()),
@@ -117,12 +126,16 @@ impl Builder<'_> {
                 if t != Type::Float && op != "==" && op != "!=" {
                     require(t, Type::Int)?
                 }
+                if t == Type::Int && matches!(op.as_str(), "/" | "%") {
+                    return Ok(self.integer_division(op == "%", &l, &r));
+                }
                 let code = if t == Type::Float {
                     match op.as_str() {
                         "+" => "fadd",
                         "-" => "fsub",
                         "*" => "fmul",
                         "/" => "fdiv",
+                        "%" => return Err("remainder requires i32 operands".into()),
                         "==" => "fcmp oeq",
                         "!=" => "fcmp une",
                         "<" => "fcmp olt",
@@ -136,7 +149,6 @@ impl Builder<'_> {
                         "+" => "add",
                         "-" => "sub",
                         "*" => "mul",
-                        "/" => return Err("division requires f64 operands".into()),
                         "==" => "icmp eq",
                         "!=" => "icmp ne",
                         "<" => "icmp slt",
