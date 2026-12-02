@@ -46,6 +46,10 @@ impl Builder<'_> {
                 let value = self.typed(e, Type::Bool)?;
                 self.inst(Type::Bool, format!("xor i1 {value}, true"))
             }
+            ExprKind::Complement(e) => {
+                let value = self.typed(e, Type::Int)?;
+                self.inst(Type::Int, format!("xor i32 {value}, -1"))
+            }
             ExprKind::Negate(e) => {
                 let (ty, value) = self.expr(e)?;
                 let instruction = match ty {
@@ -129,6 +133,10 @@ impl Builder<'_> {
                 if t == Type::Int && matches!(op.as_str(), "/" | "%") {
                     return Ok(self.integer_division(op == "%", &l, &r));
                 }
+                if matches!(op.as_str(), "<<" | ">>") {
+                    require(t, Type::Int)?;
+                    return Ok(self.integer_shift(op == ">>", &l, &r));
+                }
                 let code = if t == Type::Float {
                     match op.as_str() {
                         "+" => "fadd",
@@ -136,6 +144,9 @@ impl Builder<'_> {
                         "*" => "fmul",
                         "/" => "fdiv",
                         "%" => return Err("remainder requires i32 operands".into()),
+                        "&" | "|" | "^" => {
+                            return Err("bitwise operators require i32 operands".into())
+                        }
                         "==" => "fcmp oeq",
                         "!=" => "fcmp une",
                         "<" => "fcmp olt",
@@ -149,6 +160,9 @@ impl Builder<'_> {
                         "+" => "add",
                         "-" => "sub",
                         "*" => "mul",
+                        "&" => "and",
+                        "|" => "or",
+                        "^" => "xor",
                         "==" => "icmp eq",
                         "!=" => "icmp ne",
                         "<" => "icmp slt",

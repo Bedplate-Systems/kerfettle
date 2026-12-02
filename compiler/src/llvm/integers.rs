@@ -1,6 +1,14 @@
 use super::{Builder, Type, Value};
 
 impl Builder<'_> {
+    pub(super) fn integer_shift(&mut self, right: bool, lhs: &str, rhs: &str) -> Value {
+        // Unsigned comparison rejects negative counts as well as counts above 31.
+        let (_, valid) = self.inst(Type::Bool, format!("icmp ult i32 {rhs}, 32"));
+        self.trap_unless(&valid, "shift");
+        let instruction = if right { "ashr" } else { "shl" };
+        self.inst(Type::Int, format!("{instruction} i32 {lhs}, {rhs}"))
+    }
+
     pub(super) fn integer_division(&mut self, remainder: bool, lhs: &str, rhs: &str) -> Value {
         let (_, nonzero) = self.inst(Type::Bool, format!("icmp ne i32 {rhs}, 0"));
         self.trap_unless(&nonzero, "division");

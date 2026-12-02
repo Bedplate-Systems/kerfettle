@@ -14,4 +14,4 @@ Both operands of `&&` and `||` must have type `bool`. Evaluate the left operand 
 
 Both operands are checked at compile time. Calls, writes and traps on the right occur only when that operand is evaluated. For example, `i < values.len && values[i] == target` skips the indexed access when `i` is at or beyond the upper bound. Use `i >= 0 && i < values.len` if negative indices are possible.
 
-From weakest to strongest, the binary operators are `||`, `&&`, equality, ordered comparisons, addition and subtraction, then multiplication, division and remainder. Operators of the same precedence associate to the left. Prefix `!` and `-` bind more tightly than all binary operators.
+The logical operators are the weakest binary operators, with `||` below `&&`. See [the full precedence order](bitwise.md).

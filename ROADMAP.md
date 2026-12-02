@@ -1,5 +1,7 @@
 # Implementation status
 
+Bitwise operators and checked shifts now support i32 masks and flags. Native tests compare every valid shift count against a C bit-pattern reference.
+
 Signed i32 division and remainder trap on zero and define the minimum-integer overflow case. Prefix minus supports i32 and f64.
 
 Both loop forms support break and continue. Native tests cover nested loop targets, boolean precedence and skipped writes and traps.

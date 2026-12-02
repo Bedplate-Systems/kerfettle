@@ -12,7 +12,7 @@ The compiler package builds a Rust library and the kerfettle CLI. The library ta
 | [Signature checks](compiler/src/sema.rs) | Collect callable signatures and validate type equality and entry-point rules. |
 | [LLVM backend](compiler/src/llvm/mod.rs) | Build functions, allocate local storage and assemble IR. |
 | [Expressions](compiler/src/llvm/expressions.rs) | Check operand types and emit arithmetic, calls and array reads. |
-| [Signed division](compiler/src/llvm/integers.rs) | Lower i32 division and remainder with defined zero and overflow handling. |
+| [Checked integer operations](compiler/src/llvm/integers.rs) | Lower division, remainder and shifts with their trap and overflow rules. |
 | [Buffer loops](compiler/src/llvm/loops.rs) | Lower while and bounded buffer loops. Track the nearest jump targets and the restricted index proof. |
 | [Statements](compiler/src/llvm/statements.rs) | Track lexical scope and mutability, lower branches and loops, enforce return paths. |
 | [CLI](compiler/src/driver/mod.rs) | Dispatch commands, select outputs and propagate child exit status. |

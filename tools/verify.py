@@ -65,6 +65,13 @@ with tempfile.TemporaryDirectory() as work:
     for operation in ("quotient", "remainder"):
         if subprocess.run([program, operation]).returncode != trap_status:
             raise SystemExit(f"missing zero-divisor trap: {operation}")
+    run(kerfettle, "build", "tests/integration/shifts.kft", "--object", "-o", obj)
+    run(os.environ.get("KERFETTLE_CLANG", "clang"), "tests/integration/shifts.c", obj, "-o", program)
+    run(program)
+    for operation in ("left", "right"):
+        for count in ("negative", "upper-bound"):
+            if subprocess.run([program, operation, count]).returncode != trap_status:
+                raise SystemExit(f"missing shift trap: {operation}, {count}")
     for index in ("0 - 1", "3"):
         for operation in (f"return a[{index}];", f"a[{index}] = 0; return 0;"):
             source = Path(work) / "bounds.kft"

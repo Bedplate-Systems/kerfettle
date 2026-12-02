@@ -35,12 +35,12 @@ pub(super) fn lex(src: &str) -> Result<Vec<Token<'_>>> {
                     i += 1;
                 }
             }
-        } else if ["->", "==", "!=", "<=", ">=", "&&", "||"]
+        } else if ["->", "==", "!=", "<=", ">=", "&&", "||", "<<", ">>"]
             .iter()
             .any(|op| src[start..].starts_with(op))
         {
             i += 1
-        } else if !b"{}[]().:,;+-*/%=!<>".contains(&c) {
+        } else if !b"{}[]().:,;+-*/%=!<>&|^~".contains(&c) {
             return Err(format!("byte {start}: unexpected character"));
         }
         out.push(Token {

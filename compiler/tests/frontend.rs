@@ -20,6 +20,13 @@ fn rejects_invalid_programs() {
         ("return 3 == [3];", "expected Array"),
         ("let n = 3.0 % 2.0; return 0;", "remainder requires i32"),
         ("return -true;", "unary minus requires"),
+        ("return ~true;", "expected Int"),
+        (
+            "let n = 1.0 | 2.0; return 0;",
+            "bitwise operators require i32",
+        ),
+        ("let n = 2.0 << 1.0; return 0;", "expected Int"),
+        ("return true >> false;", "expected Int"),
         ("return -2147483649;", "out of range"),
         ("let n = 1; return n.len;", "len requires a local array"),
         ("let n = 2.0 + 3; return 0;", "expected Int"),

@@ -6,6 +6,8 @@ use crate::{
     types::{Element, Type},
     Result,
 };
+const PREFIX_PRECEDENCE: u8 = 11;
+
 pub fn parse(src: &str) -> Result<Vec<Function>> {
     let mut p = Parser {
         tokens: lex(src)?,
@@ -184,13 +186,15 @@ impl<'a> Parser<'a> {
         let start = self.tokens[self.i].offset;
         let token = self.peek();
         let kind = if self.eat("!") {
-            ExprKind::Not(Box::new(self.expr(7)?))
+            ExprKind::Not(Box::new(self.expr(PREFIX_PRECEDENCE)?))
+        } else if self.eat("~") {
+            ExprKind::Complement(Box::new(self.expr(PREFIX_PRECEDENCE)?))
         } else if self.eat("-") {
             if self.peek().parse::<u32>() == Ok(i32::MIN.unsigned_abs()) {
                 self.i += 1;
                 ExprKind::Int(i32::MIN)
             } else {
-                ExprKind::Negate(Box::new(self.expr(7)?))
+                ExprKind::Negate(Box::new(self.expr(PREFIX_PRECEDENCE)?))
             }
         } else if self.eat("(") {
             let e = self.expr(0)?;
@@ -260,8 +264,12 @@ impl<'a> Parser<'a> {
                 "&&" => 2,
                 "==" | "!=" => 3,
                 "<" | ">" | "<=" | ">=" => 4,
-                "+" | "-" => 5,
-                "*" | "/" | "%" => 6,
+                "|" => 5,
+                "^" => 6,
+                "&" => 7,
+                "<<" | ">>" => 8,
+                "+" | "-" => 9,
+                "*" | "/" | "%" => 10,
                 _ => break,
             };
             if level < min {

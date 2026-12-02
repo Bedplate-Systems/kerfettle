@@ -1,5 +1,7 @@
 # Kerfettle
 
+Kerfettle 0.1.11 adds [bitwise operators and checked shifts](spec/bitwise.md).
+
 Kerfettle 0.1.10 adds [signed integer division, remainder and numeric negation](spec/integer-division.md).
 
 Kerfettle 0.1.9 adds [loop control and short-circuit boolean operators](spec/control-flow.md).

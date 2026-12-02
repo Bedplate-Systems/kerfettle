@@ -12,6 +12,7 @@ pub struct Expr {
 pub enum ExprKind {
     Not(Box<Expr>),
     Negate(Box<Expr>),
+    Complement(Box<Expr>),
     Int(i32),
     Float(f64),
     Bool(bool),

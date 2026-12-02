@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.11 development snapshot
+
+Add bitwise AND, OR, XOR, complement and checked shifts for i32.
+
 ## 0.1.10 development snapshot
 
 Add signed i32 division and remainder and prefix minus for i32 and f64.
