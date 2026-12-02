@@ -27,6 +27,7 @@ fn rejects_invalid_programs() {
         ),
         ("let n = 2.0 << 1.0; return 0;", "expected Int"),
         ("return true >> false;", "expected Int"),
+        ("return 1 << true;", "expected Int, found Bool"),
         ("return -2147483649;", "out of range"),
         ("let n = 1; return n.len;", "len requires a local array"),
         ("let n = 2.0 + 3; return 0;", "expected Int"),

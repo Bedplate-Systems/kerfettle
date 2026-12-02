@@ -120,6 +120,11 @@ impl Builder<'_> {
             ExprKind::Binary(op, a, b) if op == "&&" || op == "||" => {
                 self.short_circuit(op == "&&", a, b)?
             }
+            ExprKind::Binary(op, lhs, rhs) if matches!(op.as_str(), "<<" | ">>") => {
+                let lhs = self.typed(lhs, Type::Int)?;
+                let rhs = self.typed(rhs, Type::Int)?;
+                self.integer_shift(op == ">>", &lhs, &rhs)
+            }
             ExprKind::Binary(op, a, b) => {
                 let (t, l) = self.expr(a)?;
                 let (u, r) = self.expr(b)?;
@@ -132,10 +137,6 @@ impl Builder<'_> {
                 }
                 if t == Type::Int && matches!(op.as_str(), "/" | "%") {
                     return Ok(self.integer_division(op == "%", &l, &r));
-                }
-                if matches!(op.as_str(), "<<" | ">>") {
-                    require(t, Type::Int)?;
-                    return Ok(self.integer_shift(op == ">>", &l, &r));
                 }
                 let code = if t == Type::Float {
                     match op.as_str() {
