@@ -137,6 +137,6 @@ fn main() -> i32 {
     if !float_examples() { return 2; }
     if !control_flow_examples() { return 3; }
     if !array_examples() { return 4; }
-    if !conversion_examples() { return 5; }
+    if !conversion_examples() { return 6; }
     return 0;
 }
