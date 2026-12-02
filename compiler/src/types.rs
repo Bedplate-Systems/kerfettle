@@ -1,10 +1,17 @@
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Type {
     Int,
+    Int64,
     Bool,
     Float,
     Array(usize),
     Slice { element: Element, writable: bool },
+}
+
+impl Type {
+    pub fn is_integer(self) -> bool {
+        matches!(self, Self::Int | Self::Int64)
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

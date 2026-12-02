@@ -15,6 +15,7 @@ pub enum ExprKind {
     Cast(Type, Box<Expr>),
     Complement(Box<Expr>),
     Int(i32),
+    Int64(i64),
     Float(f64),
     Bool(bool),
     Name(String),

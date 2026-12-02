@@ -1,0 +1,9 @@
+fn wide_mix(value: i64, shift: i64) -> i64 {
+    return (value << shift) ^ (value >> shift);
+}
+fn wide_divide(a: i64, b: i64) -> i64 { return a / b; }
+fn wide_remainder(a: i64, b: i64) -> i64 { return a % b; }
+fn narrow(value: i64) -> i32 { return i32(value); }
+fn to_wide(value: f64) -> i64 { return i64(value); }
+fn wide_float(value: i64) -> f64 { return f64(value); }
+fn sign_extend(value: i32) -> i64 { return i64(value); }

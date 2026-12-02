@@ -32,7 +32,7 @@ fn digits(
 
 fn number_end(bytes: &[u8], start: usize) -> Result<usize> {
     let decimal = |c: u8| c.is_ascii_digit();
-    let end = match bytes.get(start..start + 2) {
+    let mut end = match bytes.get(start..start + 2) {
         Some(b"0x" | b"0X") => digits(
             bytes,
             start + 2,
@@ -58,7 +58,13 @@ fn number_end(bytes: &[u8], start: usize) -> Result<usize> {
             end
         }
     };
-    if bytes.get(end).is_some_and(u8::is_ascii_alphanumeric) {
+    if !bytes[start..end].contains(&b'.') && bytes.get(end..end + 3) == Some(b"i64") {
+        end += 3;
+    }
+    if bytes
+        .get(end)
+        .is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_')
+    {
         return Err(format!(
             "byte {end}: invalid digit or suffix in numeric literal"
         ));

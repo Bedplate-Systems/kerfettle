@@ -1,6 +1,6 @@
 # Numeric literals
 
-Kerfettle 0.1.12 supports decimal, hexadecimal and binary integer literals. All three have type `i32`. Prefixes `0x` and `0X` introduce hexadecimal digits, including `a` through `f` in either case. Prefixes `0b` and `0B` introduce binary digits.
+Kerfettle 0.1.12 supports decimal, hexadecimal and binary integer literals. Unsuffixed literals have type `i32`. Use the [i64 suffix](i64.md) for a 64-bit integer. Prefixes `0x` and `0X` introduce hexadecimal digits, including `a` through `f` in either case. Prefixes `0b` and `0B` introduce binary digits.
 
 Decimal integers range from `0` to `2147483647`. Prefix minus forms the minimum decimal literal, `-2147483648`. A hexadecimal or binary literal denotes a 32-bit pattern from zero through `0xFFFF_FFFF`. The resulting `i32` uses that pattern's two's-complement interpretation. For example, `0x8000_0000` is the minimum `i32` and `0xFFFF_FFFF` is `-1`. Larger patterns are errors.
 

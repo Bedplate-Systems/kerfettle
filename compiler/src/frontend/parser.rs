@@ -80,7 +80,7 @@ impl<'a> Parser<'a> {
         if s.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
             && ![
                 "fn", "break", "continue", "for", "in", "let", "var", "return", "if", "else",
-                "while", "true", "false", "i32", "bool", "f64",
+                "while", "true", "false", "i32", "i64", "bool", "f64",
             ]
             .contains(&s)
         {
@@ -93,6 +93,8 @@ impl<'a> Parser<'a> {
     fn ty(&mut self) -> Result<Type> {
         if self.eat("i32") {
             Ok(Type::Int)
+        } else if self.eat("i64") {
+            Ok(Type::Int64)
         } else if self.eat("bool") {
             Ok(Type::Bool)
         } else if self.eat("f64") {
@@ -213,7 +215,13 @@ impl<'a> Parser<'a> {
         } else if self.eat("~") {
             ExprKind::Complement(Box::new(self.expr(PREFIX_PRECEDENCE)?))
         } else if self.eat("-") {
-            if without_separators(self.peek()).parse::<u32>() == Ok(i32::MIN.unsigned_abs()) {
+            let next = self.peek();
+            if next.strip_suffix("i64").is_some_and(|digits| {
+                without_separators(digits).parse::<u64>() == Ok(i64::MIN.unsigned_abs())
+            }) {
+                self.i += 1;
+                ExprKind::Int64(i64::MIN)
+            } else if without_separators(next).parse::<u32>() == Ok(i32::MIN.unsigned_abs()) {
                 self.i += 1;
                 ExprKind::Int(i32::MIN)
             } else {
@@ -230,7 +238,7 @@ impl<'a> Parser<'a> {
             }
             self.need("]")?;
             ExprKind::Array(values)
-        } else if matches!(token, "i32" | "f64") {
+        } else if matches!(token, "i32" | "i64" | "f64") {
             let target = self.ty()?;
             self.need("(")?;
             let operand = self.expr(0)?;
@@ -244,7 +252,18 @@ impl<'a> Parser<'a> {
             self.i += 1;
             let end = self.previous_end();
             let integer_error = || format!("bytes {start}..{end}: integer out of range: {token}");
-            if let Some((radix, digits)) = radix_digits(token) {
+            if let Some(wide) = token.strip_suffix("i64") {
+                let value = if let Some((radix, digits)) = radix_digits(wide) {
+                    u64::from_str_radix(&without_separators(digits), radix)
+                        .map(|bits| bits as i64)
+                        .map_err(|_| integer_error())?
+                } else {
+                    without_separators(wide)
+                        .parse()
+                        .map_err(|_| integer_error())?
+                };
+                ExprKind::Int64(value)
+            } else if let Some((radix, digits)) = radix_digits(token) {
                 let bits = u32::from_str_radix(&without_separators(digits), radix)
                     .map_err(|_| integer_error())?;
                 ExprKind::Int(bits as i32)

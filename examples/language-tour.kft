@@ -1,4 +1,4 @@
-// Kerfettle 0.1.13 language tour.
+// Kerfettle 0.1.14 language tour.
 // From the repository root, run: cargo run -- test examples/language-tour.kft
 // This program returns 0 on success and a section number on failure.
 
@@ -132,11 +132,27 @@ fn conversion_examples() -> bool {
     return ok;
 }
 
+// 7. Signed i64 locals, parameters, results and suffixed literals.
+fn next_count(value: i64) -> i64 { return value + 1i64; }
+
+fn wide_examples() -> bool {
+    let count: i64 = 5_000_000_000i64;
+    let minimum = -9_223_372_036_854_775_808i64;
+    let result = next_count(count);
+    let flags = (0x1i64 << 40i64) | 0b11i64;
+    return result == 5_000_000_001i64
+        && (flags >> 40i64) == 1i64
+        && minimum / -1i64 == minimum
+        && 0xFFFF_FFFF_FFFF_FFFFi64 == -1i64
+        && i32(i64(-7)) == -7 && i64(-3.75) == -3i64;
+}
+
 fn main() -> i32 {
     if !integer_examples() { return 1; }
     if !float_examples() { return 2; }
     if !control_flow_examples() { return 3; }
     if !array_examples() { return 4; }
     if !conversion_examples() { return 6; }
+    if !wide_examples() { return 7; }
     return 0;
 }

@@ -47,20 +47,21 @@ impl Builder<'_> {
                 self.inst(Type::Bool, format!("xor i1 {value}, true"))
             }
             ExprKind::Complement(e) => {
-                let value = self.typed(e, Type::Int)?;
-                self.inst(Type::Int, format!("xor i32 {value}, -1"))
+                let (ty, value) = self.integer_operand(e)?;
+                self.inst(ty, format!("xor {} {value}, -1", ty.ir()))
             }
             ExprKind::Cast(target, operand) => self.cast(*target, operand)?,
             ExprKind::Negate(e) => {
                 let (ty, value) = self.expr(e)?;
                 let instruction = match ty {
-                    Type::Int => format!("sub i32 0, {value}"),
+                    Type::Int | Type::Int64 => format!("sub {} 0, {value}", ty.ir()),
                     Type::Float => format!("fneg double {value}"),
-                    _ => return Err("unary minus requires i32 or f64".into()),
+                    _ => return Err("unary minus requires i32, i64 or f64".into()),
                 };
                 self.inst(ty, instruction)
             }
             ExprKind::Int(i) => (Type::Int, i.to_string()),
+            ExprKind::Int64(i) => (Type::Int64, i.to_string()),
             ExprKind::Float(f) => (Type::Float, format!("0x{:016X}", f.to_bits())),
             ExprKind::Bool(b) => (Type::Bool, b.to_string()),
             ExprKind::Array(values) => {
@@ -122,9 +123,9 @@ impl Builder<'_> {
                 self.short_circuit(op == "&&", a, b)?
             }
             ExprKind::Binary(op, lhs, rhs) if matches!(op.as_str(), "<<" | ">>") => {
-                let lhs = self.typed(lhs, Type::Int)?;
-                let rhs = self.typed(rhs, Type::Int)?;
-                self.integer_shift(op == ">>", &lhs, &rhs)
+                let (ty, lhs) = self.integer_operand(lhs)?;
+                let rhs = self.typed(rhs, ty)?;
+                self.integer_shift(ty, op == ">>", &lhs, &rhs)
             }
             ExprKind::Binary(op, a, b) => {
                 let (t, l) = self.expr(a)?;
@@ -133,11 +134,11 @@ impl Builder<'_> {
                 if matches!(t, Type::Array(_)) {
                     return Err("array binary operation is undefined".into());
                 }
-                if t != Type::Float && op != "==" && op != "!=" {
+                if !t.is_integer() && t != Type::Float && op != "==" && op != "!=" {
                     require(t, Type::Int)?
                 }
-                if t == Type::Int && matches!(op.as_str(), "/" | "%") {
-                    return Ok(self.integer_division(op == "%", &l, &r));
+                if t.is_integer() && matches!(op.as_str(), "/" | "%") {
+                    return Ok(self.integer_division(t, op == "%", &l, &r));
                 }
                 let code = if t == Type::Float {
                     match op.as_str() {
@@ -145,9 +146,9 @@ impl Builder<'_> {
                         "-" => "fsub",
                         "*" => "fmul",
                         "/" => "fdiv",
-                        "%" => return Err("remainder requires i32 operands".into()),
+                        "%" => return Err("remainder requires i32 or i64 operands".into()),
                         "&" | "|" | "^" => {
-                            return Err("bitwise operators require i32 operands".into())
+                            return Err("bitwise operators require i32 or i64 operands".into())
                         }
                         "==" => "fcmp oeq",
                         "!=" => "fcmp une",

@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.14 development snapshot
+
+Add signed i64 scalars, suffixed literals, checked conversions and C ABI support.
+
 ## 0.1.13 development snapshot
 
 Add scalar type annotations to let and var and explicit conversions between i32 and f64.

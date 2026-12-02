@@ -2,6 +2,8 @@
 
 Prefix `!` accepts a bool and returns its logical complement. It binds more tightly than binary operators and associates right to left.
 
+The [i64 extension](i64.md) adds signed 64-bit scalars in compiler 0.1.14.
+
 The [conversion extension](conversions.md) adds explicit numeric conversions and scalar annotations in compiler 0.1.13.
 
 The [numeric literal extension](numeric-literals.md) adds hexadecimal and binary integers and digit separators in compiler 0.1.12.

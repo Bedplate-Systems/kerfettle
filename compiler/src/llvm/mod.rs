@@ -16,6 +16,7 @@ impl Type {
     fn ir(self) -> String {
         match self {
             Self::Int => "i32".into(),
+            Self::Int64 => "i64".into(),
             Self::Bool => "i1".into(),
             Self::Float => "double".into(),
             Self::Array(len) => format!("[{len} x i32]"),
@@ -148,11 +149,13 @@ pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<St
         if !b.block(&f.body).map_err(|e| e.render(&f.name))? {
             return Err(format!("missing return in {}", f.name));
         }
-        let linkage = if !matches!(f.ty, Type::Int | Type::Float)
-            || f.params
-                .iter()
-                .any(|p| !matches!(p.1, Type::Int | Type::Float | Type::Slice { .. }))
-        {
+        let linkage = if !matches!(f.ty, Type::Int | Type::Int64 | Type::Float)
+            || f.params.iter().any(|p| {
+                !matches!(
+                    p.1,
+                    Type::Int | Type::Int64 | Type::Float | Type::Slice { .. }
+                )
+            }) {
             "internal "
         } else {
             ""

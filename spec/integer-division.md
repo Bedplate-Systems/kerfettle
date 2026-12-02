@@ -1,6 +1,6 @@
 # Signed integer division and numeric negation
 
-Available in Kerfettle 0.1.10.
+Available for i32 in Kerfettle 0.1.10. See [i64](i64.md) for 64-bit operations.
 
 For `i32` operands, `a / b` returns the signed quotient rounded toward zero. `a % b` returns the remainder. A nonzero remainder has the sign of `a`. For example, `-7 / 3` is `-2` and `-7 % 3` is `-1`. Both operators trap on a zero divisor when evaluated.
 

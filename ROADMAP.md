@@ -1,5 +1,7 @@
 # Implementation status
 
+Signed i64 scalars support arithmetic, bit masks, checked shifts and conversions, and C ABI calls. Buffers retain i32 indices.
+
 Locals accept scalar type annotations. Explicit conversions connect i32 and f64 with checked narrowing.
 
 Hexadecimal and binary literals encode i32 bit patterns. Digit separators work in all integer bases and decimal f64 literals.
