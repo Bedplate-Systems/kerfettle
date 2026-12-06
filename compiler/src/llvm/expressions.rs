@@ -11,8 +11,14 @@ impl Builder<'_> {
     }
     pub(super) fn typed(&mut self, e: &Expr, expected: Type) -> Result<String> {
         let (ty, value) = self.expr(e)?;
-        require(ty, expected)
-            .map_err(|message| super::LowerError::from(message).at(e.span.clone()))?;
+        if ty != expected {
+            return Err(super::LowerError::from(format!(
+                "expected {}, found {}",
+                self.records.type_name(expected),
+                self.records.type_name(ty)
+            ))
+            .at(e.span.clone()));
+        }
         Ok(value)
     }
     fn short_circuit(&mut self, conjunction: bool, lhs: &Expr, rhs: &Expr) -> Result<Value> {
@@ -99,12 +105,7 @@ impl Builder<'_> {
                 let (element, ptr) = self.element_ptr(n, &local, index)?;
                 self.inst(element, format!("load {}, ptr {ptr}", element.ir()))
             }
-            ExprKind::Length(n) => (
-                Type::Int,
-                self.local(n)?
-                    .element_count()
-                    .ok_or("len requires a local array or slice")?,
-            ),
+            ExprKind::Property(n, name) => self.property(n, name)?,
             ExprKind::Name(n) => {
                 let l = self.local(n)?;
                 if matches!(l.ty, Type::Slice { .. }) {
@@ -113,6 +114,9 @@ impl Builder<'_> {
                 self.inst(l.ty, format!("load {}, ptr {}", l.ty.ir(), l.ptr))
             }
             ExprKind::Call(n, args) => {
+                if let Some(id) = self.records.id(n) {
+                    return self.construct(id, args);
+                }
                 let (params, ty) = self
                     .functions
                     .get(n)
@@ -145,6 +149,9 @@ impl Builder<'_> {
             ExprKind::Binary(op, a, b) => {
                 let (t, l) = self.expr(a)?;
                 let (u, r) = self.expr(b)?;
+                if matches!(t, Type::Record(_)) || matches!(u, Type::Record(_)) {
+                    return Err("structs do not support binary operators".into());
+                }
                 require(t, u)?;
                 if matches!(t, Type::Array(..)) {
                     return Err("array binary operation is undefined".into());

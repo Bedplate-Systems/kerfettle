@@ -4,12 +4,13 @@ use error::{LowerError, Result};
 mod expressions;
 mod integers;
 mod loops;
+mod records;
 mod slices;
 mod statements;
 use crate::{
-    frontend::ast::{Expr, Function},
+    frontend::ast::{Expr, Module},
     sema::Signatures,
-    types::Type,
+    types::{records::Records, Type},
 };
 use std::collections::HashMap;
 impl Type {
@@ -19,6 +20,7 @@ impl Type {
             Self::Int64 => "i64".into(),
             Self::Bool => "i1".into(),
             Self::Float => "double".into(),
+            Self::Record(id) => format!("%record.{id}"),
             Self::Array(len, element) => format!("[{len} x {}]", element.scalar().ir()),
             Self::Slice { .. } => "ptr".into(),
         }
@@ -34,6 +36,7 @@ struct Local {
 }
 struct Builder<'a> {
     functions: &'a Signatures,
+    records: &'a Records,
     locals: HashMap<String, Local>,
     entry: Vec<String>,
     code: Vec<String>,
@@ -119,11 +122,13 @@ impl Builder<'_> {
         self.label(&ok);
     }
 }
-pub(crate) fn emit(fs: &[Function], signatures: &Signatures) -> crate::Result<String> {
+pub(crate) fn emit(module: &Module, signatures: &Signatures) -> crate::Result<String> {
     let mut out = String::from("declare void @llvm.trap()\n");
-    for f in fs {
+    records::emit_types(&module.records, &mut out);
+    for f in &module.functions {
         let mut b = Builder {
             functions: signatures,
+            records: &module.records,
             locals: HashMap::new(),
             entry: vec![],
             code: vec![],

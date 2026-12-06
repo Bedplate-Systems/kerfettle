@@ -1,5 +1,10 @@
 # Changes
 
+## 0.1.16 development snapshot
+
+Add named structs with scalar fields, positional construction, field reads and
+writes, value copies and internal function parameters and returns.
+
 ## 0.1.15 development snapshot
 
 Add local arrays of i64 and f64 and read-only and writable i64 slices.

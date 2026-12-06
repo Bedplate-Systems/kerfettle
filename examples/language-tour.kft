@@ -1,6 +1,13 @@
-// Kerfettle 0.1.15 language tour.
+// Kerfettle 0.1.16 language tour.
 // From the repository root, run: cargo run -- test examples/language-tour.kft
 // This program returns 0 on success and a section number on failure.
+
+struct TourSample {
+    count: i32,
+    total: i64,
+    scale: f64,
+    valid: bool,
+}
 
 // 1. i32 literals, arithmetic, wrapping and bitwise operators.
 fn integer_examples() -> bool {
@@ -173,6 +180,21 @@ fn numeric_buffer_examples() -> bool {
     return output[0] == 3.0 && output[1] == 4.0 && tour_sum_f64(output) == -1.0;
 }
 
+// 9. Construct, copy, update, pass and return a struct.
+fn set_scale(sample: TourSample, scale: f64) -> TourSample {
+    var changed = sample;
+    changed.scale = scale;
+    return changed;
+}
+
+fn struct_examples() -> bool {
+    let original = TourSample(2, 5_000_000_000i64, 1.5, true);
+    var changed: TourSample = set_scale(original, 2.5);
+    changed.count = 3;
+    return changed.valid && original.count == 2 && original.scale == 1.5
+        && changed.count == 3 && changed.total == 5_000_000_000i64 && changed.scale == 2.5;
+}
+
 fn main() -> i32 {
     if !integer_examples() { return 1; }
     if !float_examples() { return 2; }
@@ -181,5 +203,6 @@ fn main() -> i32 {
     if !conversion_examples() { return 6; }
     if !wide_examples() { return 7; }
     if !numeric_buffer_examples() { return 8; }
+    if !struct_examples() { return 9; }
     return 0;
 }

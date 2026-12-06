@@ -1,9 +1,12 @@
+pub(crate) mod records;
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Type {
     Int,
     Int64,
     Bool,
     Float,
+    Record(usize),
     Array(usize, Element),
     Slice { element: Element, writable: bool },
 }

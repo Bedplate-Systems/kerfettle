@@ -1,5 +1,7 @@
 # Kerfettle scalar core, revision 1
 
+The [struct extension](structs.md) adds nominal value types with scalar fields in compiler 0.1.16.
+
 Prefix `!` accepts a bool and returns its logical complement. It binds more tightly than binary operators and associates right to left.
 
 The [i64 extension](i64.md) adds signed 64-bit scalars in compiler 0.1.14.

@@ -51,6 +51,9 @@ impl Builder<'_> {
                     self.code
                         .push(format!("store {} {value}, ptr {ptr}", element.ir()));
                 }
+                Stmt::SetField(binding, field, target, expr) => {
+                    self.set_field(binding, field, target, expr)?;
+                }
                 Stmt::LoopJump(jump, span) => {
                     self.loop_jump(jump)
                         .map_err(|error| error.at(span.clone()))?;

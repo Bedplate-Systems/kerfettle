@@ -1,12 +1,14 @@
 use super::{
-    ast::{Expr, ExprKind, Function, LoopJump, Stmt},
+    ast::{Expr, ExprKind, Function, LoopJump, Module, Stmt},
     lexer::{lex, Token},
 };
 use crate::{
-    types::{Element, Type},
+    types::{records::Records, Element, Type},
     Result,
 };
 use std::borrow::Cow;
+
+mod records;
 
 fn without_separators(token: &str) -> Cow<'_, str> {
     if token.contains('_') {
@@ -26,11 +28,15 @@ fn radix_digits(token: &str) -> Option<(u32, &str)> {
 
 const PREFIX_PRECEDENCE: u8 = 11;
 
-pub fn parse(src: &str) -> Result<Vec<Function>> {
+pub fn parse(src: &str) -> Result<Module> {
     let mut p = Parser {
         tokens: lex(src)?,
         i: 0,
+        records: Records::default(),
     };
+    while p.peek() == "struct" {
+        p.record()?;
+    }
     let mut functions = Vec::new();
     while p.peek() != "" {
         functions.push(p.function()?)
@@ -38,11 +44,15 @@ pub fn parse(src: &str) -> Result<Vec<Function>> {
     if functions.is_empty() {
         return Err("expected a function".into());
     }
-    Ok(functions)
+    Ok(Module {
+        records: p.records,
+        functions,
+    })
 }
 struct Parser<'a> {
     tokens: Vec<Token<'a>>,
     i: usize,
+    records: Records,
 }
 impl<'a> Parser<'a> {
     fn previous_end(&self) -> usize {
@@ -80,7 +90,7 @@ impl<'a> Parser<'a> {
         if s.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
             && ![
                 "fn", "break", "continue", "for", "in", "let", "var", "return", "if", "else",
-                "while", "true", "false", "i32", "i64", "bool", "f64",
+                "while", "true", "false", "i32", "i64", "bool", "f64", "struct",
             ]
             .contains(&s)
         {
@@ -91,6 +101,14 @@ impl<'a> Parser<'a> {
         }
     }
     fn ty(&mut self) -> Result<Type> {
+        if let Some(id) = self.records.id(self.peek()) {
+            self.i += 1;
+            Ok(Type::Record(id))
+        } else {
+            self.scalar_ty()
+        }
+    }
+    fn scalar_ty(&mut self) -> Result<Type> {
         if self.eat("i32") {
             Ok(Type::Int)
         } else if self.eat("i64") {
@@ -192,6 +210,14 @@ impl<'a> Parser<'a> {
                 let value = self.expr(0)?;
                 self.need(";")?;
                 return Ok(Stmt::SetIndex(name, index, value));
+            }
+            if !bind && self.eat(".") {
+                let field = self.name()?;
+                let target = start..self.previous_end();
+                self.need("=")?;
+                let value = self.expr(0)?;
+                self.need(";")?;
+                return Ok(Stmt::SetField(name, field, target, value));
             }
             let annotation = if bind && self.eat(":") {
                 Some(self.ty()?)
@@ -305,8 +331,7 @@ impl<'a> Parser<'a> {
                 self.need("]")?;
                 ExprKind::Index(n, Box::new(index))
             } else if self.eat(".") {
-                self.need("len")?;
-                ExprKind::Length(n)
+                ExprKind::Property(n, self.name()?)
             } else {
                 ExprKind::Name(n)
             }

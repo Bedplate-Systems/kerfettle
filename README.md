@@ -1,5 +1,7 @@
 # Kerfettle
 
+Kerfettle 0.1.16 adds [named structs](spec/structs.md) with value semantics, field access and internal function calls.
+
 Kerfettle 0.1.15 adds [local i64 and f64 arrays](spec/local-arrays.md) and [borrowed i64 slices](spec/slices.md).
 
 Kerfettle 0.1.14 adds [signed 64-bit integers](spec/i64.md).
@@ -26,7 +28,7 @@ Read the [Kerfettle guide](https://bedplate-systems.github.io/kerfettle-docs/) f
 
 ## Example
 
-The [language tour](examples/language-tour.kft) collects the implemented types, operators, control flow and buffer syntax in one runnable file. Run `cargo run -- test examples/language-tour.kft`.
+The [language tour](examples/language-tour.kft) collects the implemented types, operators, control flow, structs and buffer syntax in one runnable file. Run `cargo run -- test examples/language-tour.kft`.
 
 Open `.kft` files in VS Code with the [Kerfettle extension](https://github.com/Bedplate-Systems/kerfettle-vscode#readme) for highlighting, navigation and offline compiler diagnostics.
 

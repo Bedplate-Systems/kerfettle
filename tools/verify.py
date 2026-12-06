@@ -91,6 +91,10 @@ with tempfile.TemporaryDirectory() as work:
     for case in ("negative", "upper", "null"):
         if subprocess.run([program, case]).returncode != trap_status:
             raise SystemExit(f"missing i64 slice trap: {case}")
+    run(kerfettle, "build", "tests/integration/struct-wrapper.kft", "--object", "-o", obj)
+    run(os.environ.get("KERFETTLE_CLANG", "clang"), "tests/integration/struct-wrapper.c", obj, "-o", program)
+    run(program)
+    print("C wrapper with internal structs: 204 inputs matched the C reference")
     for index in ("0 - 1", "3"):
         for operation in (f"return a[{index}];", f"a[{index}] = 0; return 0;"):
             source = Path(work) / "bounds.kft"

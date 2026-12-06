@@ -1,5 +1,7 @@
 # Implementation status
 
+Named structs support scalar fields, copies, field assignment and by-value calls within a module. Native C code calls numeric wrappers. See [the layout and linkage decision](docs/adr/0002-struct-values.md).
+
 Local arrays and borrowed slices support i32, i64 and f64 elements with checked i32 indices.
 
 Signed i64 scalars support arithmetic, bit masks, checked shifts and conversions, and C ABI calls. Buffers retain i32 indices.
@@ -30,6 +32,6 @@ Fixed local arrays support reading their length with array.len.
 
 Binary64 scalar functions now support arithmetic and strict comparisons in the default host floating-point environment.
 
-Next: improve diagnostic spans, bound parser nesting and analyze host symbol collisions. Add more integer widths, extend borrowed inputs to additional element types. Specify struct layout before code generation. SIMD follows a tested scalar reference. GPU, WASM and MLIR are research directions.
+Next: improve diagnostic spans, bound parser nesting and analyze host symbol collisions. Add more integer widths, extend borrowed inputs to additional element types and specify layout for aggregate exchange with C on each supported target. SIMD follows a tested scalar reference. GPU, WASM and MLIR are research directions.
 
 Verification queue: seed a parser fuzz target with each compile-fail case, add generated type-correct expression trees and a wrapping interpreter oracle, and exercise the C host under ASan/UBSan on Linux. Record minimized failures as regression programs.

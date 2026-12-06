@@ -1,0 +1,25 @@
+struct Counter { len: i32, total: i64 }
+struct Flags { enabled: bool, value: f64 }
+
+fn take(input: []var i32) -> i32 {
+    input[0] = input[0] + 1;
+    return input[0];
+}
+
+fn bump(c: Counter) -> Counter {
+    var result = c;
+    result.len = result.len + 1;
+    return result;
+}
+
+fn main() -> i32 {
+    var calls = [0];
+    let original = Counter(take(calls), i64(take(calls)));
+    var changed: Counter = original;
+    changed = bump(changed);
+    let flags = Flags(true, 2.5);
+    if calls[0] != 2 || original.len != 1 || original.total != 2i64 { return 1; }
+    if changed.len != 2 || changed.total != 2i64 || !flags.enabled { return 2; }
+    if flags.value != 2.5 || calls.len != 1 { return 3; }
+    return 0;
+}

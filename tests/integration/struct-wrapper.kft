@@ -1,0 +1,24 @@
+struct Reading {
+    channel: i32,
+    count: i64,
+    weight: f64,
+    active: bool,
+}
+
+fn adjust(r: Reading) -> Reading {
+    var adjusted = r;
+    adjusted.count = r.count + i64(r.channel);
+    return adjusted;
+}
+
+fn reading_score(r: Reading) -> f64 {
+    if !r.active { return 0.0; }
+    return f64(r.count) * r.weight;
+}
+
+fn score_reading(channel: i32, count: i64, weight: f64) -> f64 {
+    let original = Reading(channel, count, weight, channel >= 0);
+    let adjusted = adjust(original);
+    if original.count != count { return -1.0; }
+    return reading_score(adjusted);
+}

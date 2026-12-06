@@ -12,9 +12,9 @@ pub struct CompiledModule {
 
 /// Parse and check a single source module, then emit host-independent LLVM IR.
 pub fn compile(source: &str) -> Result<CompiledModule> {
-    let functions = frontend::parser::parse(source)?;
-    let signatures = sema::signatures(&functions)?;
-    let ir = llvm::emit(&functions, &signatures)?;
+    let module = frontend::parser::parse(source)?;
+    let signatures = sema::signatures(&module)?;
+    let ir = llvm::emit(&module, &signatures)?;
     Ok(CompiledModule {
         ir,
         has_main: signatures.contains_key("main"),

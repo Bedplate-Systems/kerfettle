@@ -8,13 +8,14 @@ The compiler package builds a Rust library and the kerfettle CLI. The library ta
 | [Lexer](compiler/src/frontend/lexer.rs) | Recognize tokens and retain byte offsets. |
 | [Parser](compiler/src/frontend/parser.rs) | Parse declarations, blocks and expressions with operator precedence. |
 | [AST](compiler/src/frontend/ast.rs) | Represent functions, statements and expressions. |
-| [Types](compiler/src/types.rs) | Represent language scalar and array types. |
+| [Types](compiler/src/types.rs) | Represent scalars and aggregates. The [struct table](compiler/src/types/records.rs) owns nominal identities and field definitions. |
 | [Signature checks](compiler/src/sema.rs) | Collect callable signatures and validate type equality and entry-point rules. |
 | [LLVM backend](compiler/src/llvm/mod.rs) | Build functions, allocate local storage and assemble IR. |
 | [Expressions](compiler/src/llvm/expressions.rs) | Check operands and lower arithmetic, calls and homogeneous array literals. |
 | [Scalar conversions](compiler/src/llvm/conversions.rs) | Lower explicit numeric conversions and guard float-to-integer range. |
 | [Checked integer operations](compiler/src/llvm/integers.rs) | Lower division, remainder and shifts with their trap and overflow rules. |
 | [Buffer loops](compiler/src/llvm/loops.rs) | Lower while and bounded buffer loops. Track the nearest jump targets and the restricted index proof. |
+| [Struct lowering](compiler/src/llvm/records.rs) | Emit LLVM aggregate definitions, constructors and field access. |
 | [Statements](compiler/src/llvm/statements.rs) | Track lexical scope and mutability, lower branches and loops, enforce return paths. |
 | [CLI](compiler/src/driver/mod.rs) | Dispatch commands, select outputs and propagate child exit status. |
 | [Native toolchain](compiler/src/driver/native.rs) | Invoke Clang to compile an object and link an executable. |
