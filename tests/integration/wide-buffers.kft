@@ -1,0 +1,11 @@
+fn wide_copy(input: []i64, output: []var i64) -> i32 {
+    if input.len != output.len { return 1; }
+    for i in input, output {
+        output[i] = input[i] + 1i64;
+    }
+    return 0;
+}
+
+fn wide_at(input: []i64, index: i32) -> i64 {
+    return input[index];
+}

@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.15 development snapshot
+
+Add local arrays of i64 and f64 and read-only and writable i64 slices.
+
 ## 0.1.14 development snapshot
 
 Add signed i64 scalars, suffixed literals, checked conversions and C ABI support.

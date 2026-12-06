@@ -1,5 +1,7 @@
 # Implementation status
 
+Local arrays and borrowed slices support i32, i64 and f64 elements with checked i32 indices.
+
 Signed i64 scalars support arithmetic, bit masks, checked shifts and conversions, and C ABI calls. Buffers retain i32 indices.
 
 Locals accept scalar type annotations. Explicit conversions connect i32 and f64 with checked narrowing.

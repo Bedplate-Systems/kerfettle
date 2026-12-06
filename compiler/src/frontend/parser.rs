@@ -117,10 +117,12 @@ impl<'a> Parser<'a> {
                     let writable = self.eat("var");
                     let element = if self.eat("i32") {
                         Element::I32
+                    } else if self.eat("i64") {
+                        Element::I64
                     } else if self.eat("f64") {
                         Element::F64
                     } else {
-                        return Err(self.err("i32 or f64 slice element"));
+                        return Err(self.err("i32, i64 or f64 slice element"));
                     };
                     Type::Slice { element, writable }
                 } else {

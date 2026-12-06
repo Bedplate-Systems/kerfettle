@@ -48,7 +48,21 @@ fn rejects_invalid_programs() {
             "expected digit after decimal point",
         ),
         ("return 1 + ;", "expected identifier"),
-        ("let a = [true]; return 0;", "expected Int"),
+        ("let a = [true]; return 0;", "array elements require"),
+        ("let a = [1i64, 2]; return 0;", "expected Int64, found Int"),
+        (
+            "let a = [1.0, 2i64]; return 0;",
+            "expected Float, found Int64",
+        ),
+        (
+            "var a = [1i64]; a[0] = 2; return 0;",
+            "expected Int64, found Int",
+        ),
+        ("var a = [1i64]; a = [2.0]; return 0;", "expected Array"),
+        (
+            "let a = [1.0]; return i32(a[0i64]);",
+            "expected Int, found Int64",
+        ),
         ("let a = [1]; a[0] = 2; return 0;", "immutable"),
         ("let a = [1]; return a[false];", "expected Int"),
         ("var a = [1]; a = [2,3]; return 0;", "expected Array"),

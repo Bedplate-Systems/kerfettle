@@ -19,7 +19,7 @@ impl Type {
             Self::Int64 => "i64".into(),
             Self::Bool => "i1".into(),
             Self::Float => "double".into(),
-            Self::Array(len) => format!("[{len} x i32]"),
+            Self::Array(len, element) => format!("[{len} x {}]", element.scalar().ir()),
             Self::Slice { .. } => "ptr".into(),
         }
     }

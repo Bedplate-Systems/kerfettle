@@ -6,15 +6,14 @@ use crate::types::Element;
 impl Local {
     pub(super) fn element_type(&self) -> Result<Element> {
         match self.ty {
-            Type::Array(_) => Ok(Element::I32),
-            Type::Slice { element, .. } => Ok(element),
+            Type::Array(_, element) | Type::Slice { element, .. } => Ok(element),
             _ => Err("expected an array or slice".into()),
         }
     }
 
     pub(super) fn element_count(&self) -> Option<String> {
         match self.ty {
-            Type::Array(n) => Some(n.to_string()),
+            Type::Array(n, _) => Some(n.to_string()),
             Type::Slice { .. } => self.length.clone(),
             _ => None,
         }

@@ -2,6 +2,7 @@ use super::{Builder, Result, Type, Value};
 use crate::{
     frontend::ast::{Expr, ExprKind},
     sema::require,
+    types::Element,
 };
 impl Builder<'_> {
     pub(super) fn expr(&mut self, e: &Expr) -> Result<Value> {
@@ -40,6 +41,34 @@ impl Builder<'_> {
         ))
     }
 
+    fn array_literal(&mut self, values: &[Expr]) -> Result<Value> {
+        i32::try_from(values.len()).map_err(|_| "array length exceeds i32")?;
+        let (first, rest) = values
+            .split_first()
+            .ok_or("array literal requires an element")?;
+        let (scalar, first_value) = self.expr(first)?;
+        let element = Element::from_scalar(scalar).ok_or_else(|| {
+            super::LowerError::from("array elements require i32, i64 or f64").at(first.span.clone())
+        })?;
+        let ty = Type::Array(values.len(), element);
+        let array_ir = ty.ir();
+        let scalar_ir = scalar.ir();
+        let mut aggregate = self.inst(
+            ty,
+            format!("insertvalue {array_ir} poison, {scalar_ir} {first_value}, 0"),
+        );
+        for (index, item) in rest.iter().enumerate() {
+            let item = self.typed(item, scalar)?;
+            let previous = aggregate.1;
+            let position = index + 1;
+            aggregate = self.inst(
+                ty,
+                format!("insertvalue {array_ir} {previous}, {scalar_ir} {item}, {position}"),
+            );
+        }
+        Ok(aggregate)
+    }
+
     fn expression_kind(&mut self, kind: &ExprKind) -> Result<Value> {
         Ok(match kind {
             ExprKind::Not(e) => {
@@ -64,21 +93,7 @@ impl Builder<'_> {
             ExprKind::Int64(i) => (Type::Int64, i.to_string()),
             ExprKind::Float(f) => (Type::Float, format!("0x{:016X}", f.to_bits())),
             ExprKind::Bool(b) => (Type::Bool, b.to_string()),
-            ExprKind::Array(values) => {
-                i32::try_from(values.len()).map_err(|_| "array length exceeds i32")?;
-                let ty = Type::Array(values.len());
-                let mut aggregate = "poison".to_owned();
-                for (i, element) in values.iter().enumerate() {
-                    let value = self.typed(element, Type::Int)?;
-                    aggregate = self
-                        .inst(
-                            ty,
-                            format!("insertvalue {} {aggregate}, i32 {value}, {i}", ty.ir()),
-                        )
-                        .1;
-                }
-                (ty, aggregate)
-            }
+            ExprKind::Array(values) => self.array_literal(values)?,
             ExprKind::Index(n, index) => {
                 let local = self.local(n)?;
                 let (element, ptr) = self.element_ptr(n, &local, index)?;
@@ -131,7 +146,7 @@ impl Builder<'_> {
                 let (t, l) = self.expr(a)?;
                 let (u, r) = self.expr(b)?;
                 require(t, u)?;
-                if matches!(t, Type::Array(_)) {
+                if matches!(t, Type::Array(..)) {
                     return Err("array binary operation is undefined".into());
                 }
                 if !t.is_integer() && t != Type::Float && op != "==" && op != "!=" {

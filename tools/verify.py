@@ -85,6 +85,12 @@ with tempfile.TemporaryDirectory() as work:
                  "narrow-negative", "float-upper", "float-lower", "nan", "infinity"):
         if subprocess.run([program, case]).returncode != trap_status:
             raise SystemExit(f"missing i64 trap: {case}")
+    run(kerfettle, "build", "tests/integration/wide-buffers.kft", "--object", "-o", obj)
+    run(os.environ.get("KERFETTLE_CLANG", "clang"), "tests/integration/wide-buffers.c", obj, "-o", program)
+    run(program)
+    for case in ("negative", "upper", "null"):
+        if subprocess.run([program, case]).returncode != trap_status:
+            raise SystemExit(f"missing i64 slice trap: {case}")
     for index in ("0 - 1", "3"):
         for operation in (f"return a[{index}];", f"a[{index}] = 0; return 0;"):
             source = Path(work) / "bounds.kft"

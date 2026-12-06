@@ -1,5 +1,7 @@
 # Kerfettle
 
+Kerfettle 0.1.15 adds [local i64 and f64 arrays](spec/local-arrays.md) and [borrowed i64 slices](spec/slices.md).
+
 Kerfettle 0.1.14 adds [signed 64-bit integers](spec/i64.md).
 
 Kerfettle 0.1.13 adds [scalar annotations and explicit numeric conversions](spec/conversions.md).

@@ -1,4 +1,4 @@
-// Kerfettle 0.1.14 language tour.
+// Kerfettle 0.1.15 language tour.
 // From the repository root, run: cargo run -- test examples/language-tour.kft
 // This program returns 0 on success and a section number on failure.
 
@@ -104,7 +104,7 @@ fn array_examples() -> bool {
 // double tour_sum_f64(const double *values, int32_t count);
 // int32_t tour_scale_f64(const double *input, int32_t input_count,
 //                        double *output, int32_t output_count, double factor);
-// The native main below exercises local data. Fixed local arrays hold i32.
+// Section 8 also calls these exports from local f64 arrays.
 fn tour_sum_f64(values: []f64) -> f64 {
     var total = 0.0;
     for i in values {
@@ -147,6 +147,32 @@ fn wide_examples() -> bool {
         && i32(i64(-7)) == -7 && i64(-3.75) == -3i64;
 }
 
+// 8. Local i64 and f64 arrays and i64 slice parameters.
+fn wide_sum(values: []i64) -> i64 {
+    var total = 0i64;
+    for i in values {
+        total = total + values[i];
+    }
+    return total;
+}
+
+fn update_wide(values: []var i64) -> i64 {
+    values[0] = values[0] + 1i64;
+    return wide_sum(values);
+}
+
+fn numeric_buffer_examples() -> bool {
+    let wide = [5_000_000_000i64, 4i64];
+    var wide_copy = wide;
+    let total = update_wide(wide_copy);
+    if wide[0] != 5_000_000_000i64 || total != 5_000_000_005i64 { return false; }
+    let input = [1.5, 2.0, -4.0];
+    var output = input;
+    output = [0.0, 0.0, 0.0];
+    if tour_scale_f64(input, output, 2.0) != 0 { return false; }
+    return output[0] == 3.0 && output[1] == 4.0 && tour_sum_f64(output) == -1.0;
+}
+
 fn main() -> i32 {
     if !integer_examples() { return 1; }
     if !float_examples() { return 2; }
@@ -154,5 +180,6 @@ fn main() -> i32 {
     if !array_examples() { return 4; }
     if !conversion_examples() { return 6; }
     if !wide_examples() { return 7; }
+    if !numeric_buffer_examples() { return 8; }
     return 0;
 }
